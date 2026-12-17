@@ -463,45 +463,42 @@ h5{margin:0;padding:0 4px;font:500 10px/12px var(--font-sans);color:var(--text-l
 
   function renderScheduleEditor(container, opts){
     var rules=opts.rules;
-    var disabled=Boolean(opts.disabled);
-    var showInherit=Boolean(opts.showInherit);
-    var inheritChecked=Boolean(opts.inheritChecked);
+    var showReset=Boolean(opts.showReset);
 
     function draw(){
       var usedDays={};
       rules.forEach(function(r){r.days.forEach(function(d){usedDays[d]=true})});
       var unusedCount=DAYS.filter(function(d){return !usedDays[d.k]}).length;
+      var matchesCountry=JSON.stringify(rules)===JSON.stringify(state.countrySchedule);
 
-      var headHtml=showInherit
-        ? '<div class="sched-head"><div><h3>Horario de entrega</h3><p>Define los días y la franja horaria de entrega de esta sucursal.</p></div><label style="display:flex;align-items:center;gap:10px;cursor:pointer;font:500 13px/18px var(--font-sans);color:var(--text-high)"><span>Usar horario por defecto del país</span><button type="button" class="switch" id="swInherit" role="switch" aria-checked="'+inheritChecked+'"></button></label></div>'
-        : '<div class="sched-head"><div><h3>Horario de entrega por defecto</h3><p>Aplica a todas las sucursales sin horario propio. Puedes configurar franjas distintas por día (ej. Lun–Vie y Sábados).</p></div></div>';
+      var headHtml='<div class="sched-head"><div><h3>Horario de entrega</h3><p>Define los días y la franja horaria de entrega de esta sucursal.</p></div>'+
+        (showReset ? '<button type="button" class="btn outlined" id="btnResetCountry" style="height:32px;font-size:12.5px;padding:0 12px"'+(matchesCountry?' disabled':'')+'>Usar horario del país</button>' : '')+
+      '</div>';
 
       var rowsHtml=rules.map(function(r,idx){
         var pills=DAYS.map(function(d){
           var active=r.days.indexOf(d.k)!==-1;
           var takenElsewhere=!active && usedDays[d.k];
-          return '<button type="button" class="day-pill" data-r="'+idx+'" data-d="'+d.k+'" aria-pressed="'+active+'" title="'+d.n+'"'+((disabled||takenElsewhere)?' disabled':'')+'>'+d.k+'</button>';
+          return '<button type="button" class="day-pill" data-r="'+idx+'" data-d="'+d.k+'" aria-pressed="'+active+'" title="'+d.n+'"'+(takenElsewhere?' disabled':'')+'>'+d.k+'</button>';
         }).join('');
-        return '<div class="sched-row'+(disabled?' disabled':'')+'">'+
+        return '<div class="sched-row">'+
           '<div class="days-group">'+pills+'</div>'+
           '<div class="sched-right">'+
             '<span class="tp-mount" data-r="'+idx+'" data-side="from"></span>'+
             '<span class="sched-sep">a</span>'+
             '<span class="tp-mount" data-r="'+idx+'" data-side="to"></span>'+
-            (!disabled && rules.length>1 ? '<button type="button" class="ibtn" data-del="'+idx+'" title="Quitar franja" style="color:var(--text-low)">'+ico(P.trash,15)+'</button>' : '')+
+            (rules.length>1 ? '<button type="button" class="ibtn" data-del="'+idx+'" title="Quitar franja" style="color:var(--text-low)">'+ico(P.trash,15)+'</button>' : '')+
           '</div>'+
         '</div>';
       }).join('');
 
-      var footHtml=!disabled
-        ? '<div class="sched-foot"><span style="font:400 12px/16px var(--font-sans);color:var(--text-medium)">Resumen: <b>'+schedSummary(rules)+'</b></span>'+(unusedCount>0?'<button type="button" class="btn outlined" id="btnAddSlot" style="height:32px;font-size:12.5px;padding:0 12px">+ Agregar horario</button>':'')+'</div>'
-        : '';
+      var footHtml='<div class="sched-foot"><span style="font:400 12px/16px var(--font-sans);color:var(--text-medium)">Resumen: <b>'+schedSummary(rules)+'</b></span>'+(unusedCount>0?'<button type="button" class="btn outlined" id="btnAddSlot" style="height:32px;font-size:12.5px;padding:0 12px">+ Agregar horario</button>':'')+'</div>';
 
       container.innerHTML='<div class="sched-box">'+headHtml+rowsHtml+footHtml+'</div>';
 
-      if(showInherit && $('swInherit')){
-        $('swInherit').onclick=function(){
-          if(opts.onToggleInherit) opts.onToggleInherit(!inheritChecked);
+      if(showReset && $('btnResetCountry')){
+        $('btnResetCountry').onclick=function(){
+          if(opts.onReset) opts.onReset();
         };
       }
 
@@ -510,7 +507,7 @@ h5{margin:0;padding:0 4px;font:500 10px/12px var(--font-sans);color:var(--text-l
         var side=m.getAttribute('data-side');
         mountTimePicker(m,{
           value:rules[idx][side],
-          disabled:disabled,
+          disabled:false,
           minTime:side==='to'?rules[idx].from:null,
           maxTime:side==='from'?'23:30':null,
           onChange:function(v){
@@ -649,37 +646,32 @@ h5{margin:0;padding:0 4px;font:500 10px/12px var(--font-sans);color:var(--text-l
     if(state.role==='branch'){
       var br=state.branches.find(function(b){return b.id===47});
       if(state.branchSection==='config'){
-        var useDef=!br.schedule;
-        var draftInherit=useDef;
-        var draftSched=clone(br.schedule||state.countrySchedule);
+        var curSaved=br.schedule||state.countrySchedule;
+        var draftSched=clone(curSaved);
 
         root.innerHTML=
-          '<div class="page-head"><h1>Configuración</h1><span class="chip">'+ico(P.clock,13)+' '+schedSummary(br.schedule||state.countrySchedule)+'</span></div>'+
+          '<div class="page-head"><h1>Configuración</h1><span class="chip">'+ico(P.clock,13)+' '+schedSummary(curSaved)+'</span></div>'+
           '<div class="card"><div id="branchSchedMount"></div></div>';
 
         function drawBrSched(){
-          var isChanged=(draftInherit!==useDef) || (!draftInherit && JSON.stringify(draftSched)!==JSON.stringify(br.schedule));
-          setDirty(isChanged?1:0);
+          setDirty(JSON.stringify(draftSched)!==JSON.stringify(curSaved)?1:0);
           renderScheduleEditor($('branchSchedMount'),{
-            rules:draftInherit?clone(state.countrySchedule):draftSched,
-            disabled:draftInherit,
-            showInherit:true,
-            inheritChecked:draftInherit,
-            onToggleInherit:function(next){
-              draftInherit=next;
-              if(!next && !br.schedule) draftSched=clone(state.countrySchedule);
+            rules:draftSched,
+            showReset:true,
+            onReset:function(){
+              draftSched=clone(state.countrySchedule);
               drawBrSched();
             },
             onChange:function(nextRules){
               draftSched=nextRules;
-              setDirty(JSON.stringify(draftSched)!==JSON.stringify(br.schedule||state.countrySchedule) || draftInherit!==useDef ? 1 : 0);
+              setDirty(JSON.stringify(draftSched)!==JSON.stringify(curSaved)?1:0);
             }
           });
         }
         drawBrSched();
 
         $('btnSaveBar').onclick=function(){
-          br.schedule=draftInherit?null:clone(draftSched);
+          br.schedule=JSON.stringify(draftSched)===JSON.stringify(state.countrySchedule)?null:clone(draftSched);
           setDirty(0);
           toast('Horario de entrega guardado',schedSummary(br.schedule||state.countrySchedule));
           renderView();
@@ -864,22 +856,19 @@ h5{margin:0;padding:0 4px;font:500 10px/12px var(--font-sans);color:var(--text-l
   window.__setMod=function(m){state.modSub=m;renderView()};
   window.__clickBranch=function(id){state.selectedBranchId=id;state.route='branchDetail';renderAll()};
 
-  var modalSched=[], modalInherit=true;
+  var modalSched=[];
   window.__openModal=function(id){
     state.editingId=id;
     var b=id?state.branches.find(function(x){return x.id===id}):null;
     $('mt').textContent=b?'Editar sucursal':'Crear sucursal';
     $('btnSaveModal').textContent=b?'Guardar':'+ Crear';
     $('inputName').value=b?b.name:'';
-    modalInherit=!(b && b.schedule);
     modalSched=clone((b && b.schedule)?b.schedule:state.countrySchedule);
     function drawModalSched(){
       renderScheduleEditor($('modalScheduleMount'),{
-        rules:modalInherit?clone(state.countrySchedule):modalSched,
-        disabled:modalInherit,
-        showInherit:true,
-        inheritChecked:modalInherit,
-        onToggleInherit:function(next){modalInherit=next;drawModalSched()},
+        rules:modalSched,
+        showReset:true,
+        onReset:function(){modalSched=clone(state.countrySchedule);drawModalSched()},
         onChange:function(nextRules){modalSched=nextRules}
       });
     }
@@ -892,7 +881,7 @@ h5{margin:0;padding:0 4px;font:500 10px/12px var(--font-sans);color:var(--text-l
   $('btnSaveModal').onclick=function(){
     var name=$('inputName').value.trim();
     if(!name){$('inputName').focus();return}
-    var sched=modalInherit?null:clone(modalSched);
+    var sched=JSON.stringify(modalSched)===JSON.stringify(state.countrySchedule)?null:clone(modalSched);
     if(state.editingId===null){
       state.branches.unshift({id:Date.now(),name:name,providers:['MailAmericas AR'],groups:1,users:1,schedule:sched});
       toast('Sucursal creada',schedSummary(sched||state.countrySchedule));
