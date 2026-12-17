@@ -488,11 +488,7 @@ h5{margin:0;padding:0 4px;font:500 10px/12px var(--font-sans);color:var(--text-l
       var unusedCount=DAYS.filter(function(d){return !usedDays[d.k]}).length;
       var isCustom=showReset && JSON.stringify(rules)!==JSON.stringify(state.countrySchedule);
 
-      var badgeHtml=showReset
-        ? (isCustom ? '<span class="sched-badge custom">Personalizado</span>' : '<span class="sched-badge">Por defecto</span>')
-        : '';
-
-      var headHtml='<div class="sched-head"><div><h3 style="display:flex;align-items:center;flex-wrap:wrap;gap:4px"><span>'+title+'</span>'+badgeHtml+'</h3><p>'+subtitle+'</p></div>'+
+      var headHtml='<div class="sched-head"><div><h3>'+title+'</h3><p>'+subtitle+'</p></div>'+
         (showReset && isCustom ? '<button type="button" class="btn outlined" id="btnResetCountry" style="height:32px;font-size:12.5px;padding:0 12px">Restablecer por defecto</button>' : '')+
       '</div>';
 
