@@ -30,8 +30,12 @@
     {
       sec: "Empresa",
       items: [
-        { t: "Empresas", i: MAGO_ICONS.empresa, ch: 1 },
+        { t: "Empresa", i: MAGO_ICONS.empresa, ch: 1 },
+        { t: "Configuración", i: MAGO_ICONS.empresa },
         { t: "Sucursales", i: MAGO_ICONS.empresa },
+        { t: "Grupos", i: MAGO_ICONS.empresa },
+        { t: "Usuarios", i: MAGO_ICONS.empresa },
+        { t: "Conductores", i: MAGO_ICONS.rec },
         { t: "Control de eventos", i: MAGO_ICONS.eventos }
       ]
     },

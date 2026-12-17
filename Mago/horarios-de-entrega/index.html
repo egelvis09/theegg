@@ -589,8 +589,12 @@ h5{margin:0;padding:0 4px;font:500 10px/12px var(--font-sans);color:var(--text-l
     if(isC){
       topMenuHtml=
         '<div class="sec"><h5>Empresa</h5><div class="list">'+
-          '<button class="it'+(state.route==='settings'?' sel':'')+'" onclick="window.__go(\'settings\')">'+ico(P.gear)+'<span class="tx">Configuración</span></button>'+
-          '<button class="it'+(state.route==='branches'||state.route==='branchDetail'?' sel':'')+'" onclick="window.__go(\'branches\')">'+ico(P.store)+'<span class="tx">Sucursales</span></button>'+
+          '<button class="it">'+ico(P.store)+'<span class="tx">Empresa</span><span class="ch">'+ico(P.chevu,16)+'</span></button>'+
+          '<button class="it sub'+(state.route==='settings'?' sel':'')+'" onclick="window.__go(\'settings\')">'+ico(P.gear)+'<span class="tx">Configuración</span></button>'+
+          '<button class="it sub'+(state.route==='branches'||state.route==='branchDetail'?' sel':'')+'" onclick="window.__go(\'branches\')">'+ico(P.store)+'<span class="tx">Sucursales</span></button>'+
+          '<button class="it sub">'+ico(P.users)+'<span class="tx">Grupos</span></button>'+
+          '<button class="it sub">'+ico(P.user)+'<span class="tx">Usuarios</span></button>'+
+          '<button class="it sub">'+ico(P.truck)+'<span class="tx">Conductores</span></button>'+
           '<button class="it">'+ico(P.eventos)+'<span class="tx">Control de eventos</span></button>'+
         '</div></div>';
     }else{
