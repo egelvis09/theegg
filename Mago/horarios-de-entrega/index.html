@@ -210,16 +210,20 @@ h5{margin:0;padding:0 4px;font:500 10px/12px var(--font-sans);color:var(--text-l
 .itx b{display:block;font:700 14px/18px var(--font-sans)}
 .itx span{display:block;font:400 13px/18px var(--font-sans);color:#E2E8F0}
 
-/* Floating Prototype Controller */
-.proto-float{position:fixed;bottom:16px;right:16px;z-index:45;background:#1F2531;color:#E2E8F0;border-radius:14px;box-shadow:0 12px 32px #0F152838;padding:10px 12px;display:flex;flex-direction:column;gap:8px;max-width:min(460px,calc(100vw - 32px));font:400 12px/16px var(--font-sans)}
-.proto-float.collapsed{padding:8px 12px;gap:0}
-.proto-float.collapsed .proto-body{display:none}
-.proto-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.proto-top b{color:#fff;font-weight:600;font-size:12px}
+/* Draggable Circle FAB + Floating Prototype Controller */
+.proto-dock{position:fixed;bottom:20px;right:20px;z-index:80;user-select:none;touch-action:none}
+.proto-fab{width:48px;height:48px;border-radius:50%;background:#1F2531;color:#fff;border:1px solid #ffffff24;box-shadow:0 10px 28px #0F152840;display:grid;place-items:center;cursor:grab;transition:transform .12s,background .12s}
+.proto-fab:hover{background:#26303B;transform:scale(1.04)}
+.proto-fab:active{cursor:grabbing;transform:scale(.98)}
+.proto-pop{position:absolute;bottom:58px;right:0;background:#1F2531;color:#E2E8F0;border-radius:14px;box-shadow:0 14px 36px #0F152844;padding:10px 12px;display:none;flex-direction:column;gap:8px;width:max-content;max-width:min(440px,calc(100vw - 32px));font:400 12px/16px var(--font-sans)}
+.proto-dock.open .proto-pop{display:flex}
+.proto-top{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:grab}
+.proto-top:active{cursor:grabbing}
+.proto-top b{color:#fff;font-weight:600;font-size:12px;display:inline-flex;align-items:center;gap:6px}
 .proto-toggle{background:#ffffff1a;border:0;color:#fff;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer}
 .proto-body{display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid #ffffff1a}
 .proto-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.proto-row span{color:#94A3B8;font-size:11px;min-width:62px}
+.proto-row span{color:#94A3B8;font-size:11px;min-width:58px}
 .pbtn{height:26px;padding:0 10px;border-radius:6px;border:1px solid #ffffff26;background:transparent;color:#CBD5E1;font:500 11.5px/1 var(--font-sans);cursor:pointer}
 .pbtn:hover{background:#ffffff14;color:#fff}
 .pbtn[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
@@ -295,26 +299,31 @@ h5{margin:0;padding:0 4px;font:500 10px/12px var(--font-sans);color:var(--text-l
   </div>
 </div>
 
-<!-- Floating Controller -->
-<div class="proto-float" id="protoFloat" role="region" aria-label="Controlador de pantallas">
-  <div class="proto-top">
-    <b>Controlador de pantallas</b>
-    <button class="proto-toggle" id="protoToggle" type="button">Ocultar</button>
-  </div>
-  <div class="proto-body">
-    <div class="proto-row">
-      <span>Rol:</span>
-      <button class="pbtn" id="btnRoleCountry" aria-pressed="true">Admin País</button>
-      <button class="pbtn" id="btnRoleBranch" aria-pressed="false">Admin Sucursal</button>
+<!-- Draggable Circle + Floating Controller -->
+<div class="proto-dock" id="protoDock" role="region" aria-label="Controlador de pantallas">
+  <div class="proto-pop" id="protoPop">
+    <div class="proto-top" id="protoDragHead">
+      <b>Controlador de pantallas</b>
+      <button class="proto-toggle" id="protoClose" type="button">Cerrar</button>
     </div>
-    <div class="proto-row">
-      <span>Pantalla:</span>
-      <button class="pbtn" id="scrSettings" aria-pressed="true">Configuración</button>
-      <button class="pbtn" id="scrBranches" aria-pressed="false">Sucursales</button>
-      <button class="pbtn" id="scrDetail" aria-pressed="false">Detalle</button>
-      <button class="pbtn" id="scrModal" aria-pressed="false">Modal Editar</button>
+    <div class="proto-body">
+      <div class="proto-row">
+        <span>Rol:</span>
+        <button class="pbtn" id="btnRoleCountry" aria-pressed="true">Admin País</button>
+        <button class="pbtn" id="btnRoleBranch" aria-pressed="false">Admin Sucursal</button>
+      </div>
+      <div class="proto-row">
+        <span>Pantalla:</span>
+        <button class="pbtn" id="scrSettings" aria-pressed="true">Configuración</button>
+        <button class="pbtn" id="scrBranches" aria-pressed="false">Sucursales</button>
+        <button class="pbtn" id="scrDetail" aria-pressed="false">Detalle</button>
+        <button class="pbtn" id="scrModal" aria-pressed="false">Modal Editar</button>
+      </div>
     </div>
   </div>
+  <button class="proto-fab" id="protoFab" type="button" title="Controlador de pantallas (arrastra para mover)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+  </button>
 </div>
 
 <div class="itoast" id="itoast" role="status" aria-live="polite" hidden>
@@ -888,7 +897,55 @@ h5{margin:0;padding:0 4px;font:500 10px/12px var(--font-sans);color:var(--text-l
   $('scrBranches').onclick=function(){state.role='country';state.route='branches';$('btnRoleCountry').setAttribute('aria-pressed','true');$('btnRoleBranch').setAttribute('aria-pressed','false');renderAll()};
   $('scrDetail').onclick=function(){state.role='country';state.selectedBranchId=47;state.route='branchDetail';$('btnRoleCountry').setAttribute('aria-pressed','true');$('btnRoleBranch').setAttribute('aria-pressed','false');renderAll()};
   $('scrModal').onclick=function(){state.role='country';state.selectedBranchId=47;state.route='branchDetail';renderAll();window.__openModal(47)};
-  $('protoToggle').onclick=function(){var f=$('protoFloat');var c=f.classList.toggle('collapsed');$('protoToggle').textContent=c?'Mostrar':'Ocultar'};
+  (function setupProtoDock(){
+    var dock=$('protoDock'), fab=$('protoFab'), pop=$('protoPop'), head=$('protoDragHead');
+    var dragging=false, moved=false, sx=0, sy=0, origL=0, origT=0;
+
+    function positionPop(){
+      var r=fab.getBoundingClientRect();
+      pop.style.bottom=(r.top>210)?'58px':'auto';
+      pop.style.top=(r.top>210)?'auto':'58px';
+      pop.style.right=(r.left>260)?'0':'auto';
+      pop.style.left=(r.left>260)?'auto':'0';
+    }
+
+    function startDrag(e){
+      if(e.target.closest('button') && e.target.closest('button')!==fab) return;
+      dragging=true; moved=false;
+      var r=dock.getBoundingClientRect();
+      sx=e.clientX; sy=e.clientY;
+      origL=r.left; origT=r.top;
+      dock.style.right='auto'; dock.style.bottom='auto';
+      dock.style.left=origL+'px'; dock.style.top=origT+'px';
+      document.addEventListener('pointermove',onMove);
+      document.addEventListener('pointerup',onUp);
+    }
+
+    function onMove(e){
+      if(!dragging) return;
+      var dx=e.clientX-sx, dy=e.clientY-sy;
+      if(Math.abs(dx)>4 || Math.abs(dy)>4) moved=true;
+      var nl=Math.max(8,Math.min(window.innerWidth-56,origL+dx));
+      var nt=Math.max(8,Math.min(window.innerHeight-56,origT+dy));
+      dock.style.left=nl+'px'; dock.style.top=nt+'px';
+      positionPop();
+    }
+
+    function onUp(){
+      dragging=false;
+      document.removeEventListener('pointermove',onMove);
+      document.removeEventListener('pointerup',onUp);
+    }
+
+    fab.addEventListener('pointerdown',startDrag);
+    head.addEventListener('pointerdown',startDrag);
+    fab.onclick=function(){
+      if(moved) return;
+      positionPop();
+      dock.classList.toggle('open');
+    };
+    $('protoClose').onclick=function(){dock.classList.remove('open')};
+  })();
 
   function syncScreenBtns(){
     var isC=state.role==='country';
