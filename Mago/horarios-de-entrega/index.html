@@ -134,7 +134,10 @@ h5{margin:0;padding:0 4px;font:500 10px/12px var(--font-sans);color:var(--text-l
 .mod-sub{margin:0 0 18px;font:400 13px/18px var(--font-sans);color:var(--text-medium)}
 
 /* Schedule / Horario de entrega builder (patrón MaGo .srow / cards) */
-.sched-box{border:1px solid var(--border-soft);border-radius:var(--radius-xl);overflow:hidden;background:var(--surface-paper)}
+.sched-box{border:1px solid var(--border-soft);border-radius:var(--radius-xl);overflow:hidden;background:var(--surface-paper);transition:border-color .15s}
+.sched-box.is-custom{border-color:var(--primary)}
+.sched-badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:var(--radius-full);font:600 11.5px/1 var(--font-sans);background:var(--surface-secondary);color:var(--text-medium);margin-left:8px;vertical-align:middle}
+.sched-badge.custom{background:var(--brand-200);color:var(--primary-hover)}
 .sched-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;border-bottom:1px solid var(--border-soft);flex-wrap:wrap}
 .sched-head h3{margin:0 0 2px;font:600 15px/20px var(--font-sans);color:var(--text-high)}
 .sched-head p{margin:0;font:400 13px/18px var(--font-sans);color:var(--text-medium)}
@@ -464,15 +467,21 @@ h5{margin:0;padding:0 4px;font:500 10px/12px var(--font-sans);color:var(--text-l
   function renderScheduleEditor(container, opts){
     var rules=opts.rules;
     var showReset=Boolean(opts.showReset);
+    var title=opts.title||'Horario de entrega';
+    var subtitle=opts.subtitle||'Define los días y la franja horaria de entrega de esta sucursal.';
 
     function draw(){
       var usedDays={};
       rules.forEach(function(r){r.days.forEach(function(d){usedDays[d]=true})});
       var unusedCount=DAYS.filter(function(d){return !usedDays[d.k]}).length;
-      var matchesCountry=JSON.stringify(rules)===JSON.stringify(state.countrySchedule);
+      var isCustom=showReset && JSON.stringify(rules)!==JSON.stringify(state.countrySchedule);
 
-      var headHtml='<div class="sched-head"><div><h3>Horario de entrega</h3><p>Define los días y la franja horaria de entrega de esta sucursal.</p></div>'+
-        (showReset ? '<button type="button" class="btn outlined" id="btnResetCountry" style="height:32px;font-size:12.5px;padding:0 12px"'+(matchesCountry?' disabled':'')+'>Usar horario del país</button>' : '')+
+      var badgeHtml=showReset
+        ? (isCustom ? '<span class="sched-badge custom">Personalizado</span>' : '<span class="sched-badge">Por defecto</span>')
+        : '';
+
+      var headHtml='<div class="sched-head"><div><h3 style="display:flex;align-items:center;flex-wrap:wrap;gap:4px"><span>'+title+'</span>'+badgeHtml+'</h3><p>'+subtitle+'</p></div>'+
+        (showReset && isCustom ? '<button type="button" class="btn outlined" id="btnResetCountry" style="height:32px;font-size:12.5px;padding:0 12px">Restablecer por defecto</button>' : '')+
       '</div>';
 
       var rowsHtml=rules.map(function(r,idx){
@@ -494,7 +503,7 @@ h5{margin:0;padding:0 4px;font:500 10px/12px var(--font-sans);color:var(--text-l
 
       var footHtml='<div class="sched-foot"><span style="font:400 12px/16px var(--font-sans);color:var(--text-medium)">Resumen: <b>'+schedSummary(rules)+'</b></span>'+(unusedCount>0?'<button type="button" class="btn outlined" id="btnAddSlot" style="height:32px;font-size:12.5px;padding:0 12px">+ Agregar horario</button>':'')+'</div>';
 
-      container.innerHTML='<div class="sched-box">'+headHtml+rowsHtml+footHtml+'</div>';
+      container.innerHTML='<div class="sched-box'+(isCustom?' is-custom':'')+'">'+headHtml+rowsHtml+footHtml+'</div>';
 
       if(showReset && $('btnResetCountry')){
         $('btnResetCountry').onclick=function(){
@@ -725,24 +734,7 @@ h5{margin:0;padding:0 4px;font:500 10px/12px var(--font-sans);color:var(--text-l
         }else if(state.modSub==='planificacion'){
           modHtml='<h2 class="mod-title">Planificación</h2><p class="mod-sub">Configuraciones parametrizadas dentro de este módulo.</p><div class="sched-box"><div class="sched-head"><div><h3>Prioridad de paquetes y fechas no habilitadas</h3><p>Reglas globales de planificación del país.</p></div></div></div>';
         }else{
-          var cRule=state.draftCountrySchedule[0];
-          var cPills=DAYS.map(function(d){
-            var active=cRule.days.indexOf(d.k)!==-1;
-            return '<button type="button" class="day-pill c-day" data-d="'+d.k+'" aria-pressed="'+active+'" title="'+d.n+'">'+d.k+'</button>';
-          }).join('');
-          modHtml=
-            '<h2 class="mod-title">Operación</h2><p class="mod-sub">Configuraciones operativas por defecto del país.</p>'+
-            '<div class="sched-box">'+
-              '<div class="sched-head"><div><h3>Horario de entrega por defecto</h3><p>Define los días y la franja horaria que heredan las sucursales sin horario propio.</p></div></div>'+
-              '<div class="sched-row">'+
-                '<div class="days-group">'+cPills+'</div>'+
-                '<div class="sched-right">'+
-                  '<span id="cFromMount"></span>'+
-                  '<span class="sched-sep">a</span>'+
-                  '<span id="cToMount"></span>'+
-                '</div>'+
-              '</div>'+
-            '</div>';
+          modHtml='<h2 class="mod-title">Operación</h2><p class="mod-sub">Configuraciones operativas por defecto del país.</p><div id="countrySchedMount"></div>';
         }
 
         sb.innerHTML=
@@ -755,55 +747,25 @@ h5{margin:0;padding:0 4px;font:500 10px/12px var(--font-sans);color:var(--text-l
             '<div>'+modHtml+'</div>'+
           '</div>';
 
-        if(state.modSub==='operacion' && $('cFromMount')){
+        if(state.modSub==='operacion' && $('countrySchedMount')){
           function checkCountryDirty(){
             var changed=JSON.stringify(state.draftCountrySchedule)!==JSON.stringify(state.countrySchedule);
             setDirty(changed?1:0);
           }
-          function drawCountryRange(){
-            mountTimePicker($('cFromMount'),{
-              value:state.draftCountrySchedule[0].from,
-              maxTime:'23:30',
-              onChange:function(v){
-                state.draftCountrySchedule[0].from=v;
-                if(toMinutes(state.draftCountrySchedule[0].to)<=toMinutes(v)){
-                  state.draftCountrySchedule[0].to=fromMinutes(toMinutes(v)+60);
-                }
-                drawCountryRange();
-                checkCountryDirty();
-              }
-            });
-            mountTimePicker($('cToMount'),{
-              value:state.draftCountrySchedule[0].to,
-              minTime:state.draftCountrySchedule[0].from,
-              onChange:function(v){
-                state.draftCountrySchedule[0].to=v;
-                checkCountryDirty();
-              }
-            });
-          }
-          sb.querySelectorAll('.c-day').forEach(function(btn){
-            btn.onclick=function(){
-              var dk=btn.getAttribute('data-d');
-              var arr=state.draftCountrySchedule[0].days;
-              var pos=arr.indexOf(dk);
-              if(pos!==-1){
-                if(arr.length===1) return;
-                arr.splice(pos,1);
-              }else{
-                arr.push(dk);
-                arr.sort(function(a,b){return DAYS.findIndex(function(x){return x.k===a})-DAYS.findIndex(function(x){return x.k===b})});
-              }
-              btn.setAttribute('aria-pressed',String(arr.indexOf(dk)!==-1));
+          renderScheduleEditor($('countrySchedMount'),{
+            rules:state.draftCountrySchedule,
+            title:'Horario de entrega por defecto',
+            subtitle:'Define los días y franjas horarias que heredan las sucursales sin horario propio.',
+            onChange:function(nextRules){
+              state.draftCountrySchedule=nextRules;
               checkCountryDirty();
-            };
+            }
           });
-          drawCountryRange();
           checkCountryDirty();
           $('btnSaveBar').onclick=function(){
             state.countrySchedule=clone(state.draftCountrySchedule);
             setDirty(0);
-            toast('Horario de entrega global guardado',schedSummary(state.countrySchedule));
+            toast('Horario por defecto guardado',schedSummary(state.countrySchedule));
           };
           $('btnDiscard').onclick=function(){
             state.draftCountrySchedule=clone(state.countrySchedule);
