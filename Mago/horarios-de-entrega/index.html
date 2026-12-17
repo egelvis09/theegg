@@ -282,7 +282,6 @@ h5{margin:0;padding:0 4px;font:500 10px/12px var(--font-sans);color:var(--text-l
         </div>
       </div>
       <div>
-        <div class="flabel" style="padding-top:0;margin-bottom:8px">Horario de entrega</div>
         <div id="modalScheduleMount"></div>
       </div>
     </div>
@@ -734,12 +733,18 @@ h5{margin:0;padding:0 4px;font:500 10px/12px var(--font-sans);color:var(--text-l
         }else if(state.modSub==='planificacion'){
           modHtml='<h2 class="mod-title">Planificación</h2><p class="mod-sub">Configuraciones parametrizadas dentro de este módulo.</p><div class="sched-box"><div class="sched-head"><div><h3>Prioridad de paquetes y fechas no habilitadas</h3><p>Reglas globales de planificación del país.</p></div></div></div>';
         }else{
+          var cRule=state.draftCountrySchedule[0];
+          var cPills=DAYS.map(function(d){
+            var active=cRule.days.indexOf(d.k)!==-1;
+            return '<button type="button" class="day-pill c-day" data-d="'+d.k+'" aria-pressed="'+active+'" title="'+d.n+'">'+d.k+'</button>';
+          }).join('');
           modHtml=
             '<h2 class="mod-title">Operación</h2><p class="mod-sub">Configuraciones operativas por defecto del país.</p>'+
             '<div class="sched-box">'+
-              '<div class="sched-head" style="border-bottom:0">'+
-                '<div style="flex:1;min-width:220px"><h3>Horario de entrega por defecto</h3><p>Aplica a todas las sucursales que no tengan un horario propio configurado.</p></div>'+
-                '<div class="sched-right" style="margin-left:auto">'+
+              '<div class="sched-head"><div><h3>Horario de entrega por defecto</h3><p>Define los días y la franja horaria que heredan las sucursales sin horario propio.</p></div></div>'+
+              '<div class="sched-row">'+
+                '<div class="days-group">'+cPills+'</div>'+
+                '<div class="sched-right">'+
                   '<span id="cFromMount"></span>'+
                   '<span class="sched-sep">a</span>'+
                   '<span id="cToMount"></span>'+
@@ -760,9 +765,8 @@ h5{margin:0;padding:0 4px;font:500 10px/12px var(--font-sans);color:var(--text-l
 
         if(state.modSub==='operacion' && $('cFromMount')){
           function checkCountryDirty(){
-            var c0=state.countrySchedule[0], d0=state.draftCountrySchedule[0];
-            var n=(d0.from!==c0.from?1:0)+(d0.to!==c0.to?1:0);
-            setDirty(n);
+            var changed=JSON.stringify(state.draftCountrySchedule)!==JSON.stringify(state.countrySchedule);
+            setDirty(changed?1:0);
           }
           function drawCountryRange(){
             mountTimePicker($('cFromMount'),{
@@ -786,12 +790,28 @@ h5{margin:0;padding:0 4px;font:500 10px/12px var(--font-sans);color:var(--text-l
               }
             });
           }
+          sb.querySelectorAll('.c-day').forEach(function(btn){
+            btn.onclick=function(){
+              var dk=btn.getAttribute('data-d');
+              var arr=state.draftCountrySchedule[0].days;
+              var pos=arr.indexOf(dk);
+              if(pos!==-1){
+                if(arr.length===1) return;
+                arr.splice(pos,1);
+              }else{
+                arr.push(dk);
+                arr.sort(function(a,b){return DAYS.findIndex(function(x){return x.k===a})-DAYS.findIndex(function(x){return x.k===b})});
+              }
+              btn.setAttribute('aria-pressed',String(arr.indexOf(dk)!==-1));
+              checkCountryDirty();
+            };
+          });
           drawCountryRange();
           checkCountryDirty();
           $('btnSaveBar').onclick=function(){
             state.countrySchedule=clone(state.draftCountrySchedule);
             setDirty(0);
-            toast('Horario de entrega global guardado',state.countrySchedule[0].from+' a '+state.countrySchedule[0].to);
+            toast('Horario de entrega global guardado',schedSummary(state.countrySchedule));
           };
           $('btnDiscard').onclick=function(){
             state.draftCountrySchedule=clone(state.countrySchedule);
