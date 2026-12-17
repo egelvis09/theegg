@@ -1,0 +1,16 @@
+<!-- @dsCard group="Formularios" height=130 -->
+<div class="ma-root" style="padding:20px;background:var(--ma-color-neutral-bg);min-height:100%;">
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
+  <div><label class="ma-label" for="p1">Proveedores</label><select id="p1" class="ma-select" required><option value="">Seleccionar una opción</option><option>Agente Quality</option></select></div>
+  <div><label class="ma-label" for="p2">Código</label><div class="ma-field"><span data-icon="search"></span><input id="p2" placeholder="Ingresa el n° de tracking"></div></div>
+  <div><label class="ma-label">Modo</label><div style="display:flex;gap:14px;height:38px;align-items:center;"><label class="ma-radio"><input type="radio" name="m" checked> Agregar</label><label class="ma-radio"><input type="radio" name="m"> Remover</label></div></div>
+</div>
+<div class="ma-inline-error">Agente Quality ya tiene una serie en proceso. Agrégale contenedores en vez de crear otra.</div>
+</div>
+<script>
+(function(){var M=window.MAOps; if(!M) return;
+document.querySelectorAll('[data-icon]').forEach(function(el){el.style.display='inline-flex';el.innerHTML=M.I[el.dataset.icon]();});
+document.querySelectorAll('[data-team]').forEach(function(el){el.style.display='inline-flex';el.innerHTML=M.TEAM_ICONS[el.dataset.team].replace('width="16" height="16"','width="30" height="30"');});
+document.querySelectorAll('[data-art]').forEach(function(el){var f=M.illustrations[el.dataset.art];el.innerHTML=typeof f==='function'?f(Number(el.dataset.size||128)):f;});
+})();
+</script>

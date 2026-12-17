@@ -1,0 +1,15 @@
+<!-- @dsCard group="Datos" height=100 -->
+<div class="ma-root" style="padding:20px;background:var(--ma-color-neutral-bg);min-height:100%;">
+<div style="display:flex;gap:24px;align-items:center;">
+  <span class="ma-avatar">AJ</span>
+  <span class="ma-avatars"><span class="ma-avatar">AJ</span><span class="ma-avatar">LM</span><span class="ma-avatar">CP</span></span>
+  <div class="ma-person"><span class="ma-avatar">EG</span><div><b>Elber</b><small>egelvis@theegg.com</small></div></div>
+</div>
+</div>
+<script>
+(function(){var M=window.MAOps; if(!M) return;
+document.querySelectorAll('[data-icon]').forEach(function(el){el.style.display='inline-flex';el.innerHTML=M.I[el.dataset.icon]();});
+document.querySelectorAll('[data-team]').forEach(function(el){el.style.display='inline-flex';el.innerHTML=M.TEAM_ICONS[el.dataset.team].replace('width="16" height="16"','width="30" height="30"');});
+document.querySelectorAll('[data-art]').forEach(function(el){var f=M.illustrations[el.dataset.art];el.innerHTML=typeof f==='function'?f(Number(el.dataset.size||128)):f;});
+})();
+</script>

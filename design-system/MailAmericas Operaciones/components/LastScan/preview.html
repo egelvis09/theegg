@@ -1,0 +1,15 @@
+<!-- @dsCard group="Escaneo" height=560 -->
+<div class="ma-root" style="padding:20px;background:var(--ma-color-neutral-bg);min-height:100%;">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px;">
+<div class="ma-last-scan ma-last-scan--ok"><div class="ma-last-scan__head"><div><div class="ma-last-scan__k">Serie</div><div class="ma-last-scan__v">SE2026092400001</div></div><div class="ma-last-scan__badge">2</div></div><div class="ma-last-scan__k">Seguimiento</div><div class="ma-last-scan__v">CTJAPS…00001</div><div class="ma-last-scan__two"><div><div class="ma-last-scan__k">Proveedor</div><div class="ma-last-scan__v">Quality Post</div></div><div><div class="ma-last-scan__k">Servicio</div><div class="ma-last-scan__v">Distribución</div></div></div></div>
+<div class="ma-last-scan ma-last-scan--warn"><div class="ma-last-scan__head"><div><div class="ma-last-scan__k">Serie</div><div class="ma-last-scan__v" style="font-size:22px;">Este contenedor ya está en la serie SE2026092400001.</div></div><div class="ma-last-scan__badge"><span data-icon="warn"></span></div></div><div class="ma-last-scan__k">Seguimiento</div><div class="ma-last-scan__v">CTJAPS…00083</div></div>
+</div>
+<div class="ma-last-scan ma-last-scan--empty"><span data-art="barcode" data-size="100"></span>Escanea un contenedor para agregarlo a una serie</div>
+</div>
+<script>
+(function(){var M=window.MAOps; if(!M) return;
+document.querySelectorAll('[data-icon]').forEach(function(el){el.style.display='inline-flex';el.innerHTML=M.I[el.dataset.icon]();});
+document.querySelectorAll('[data-team]').forEach(function(el){el.style.display='inline-flex';el.innerHTML=M.TEAM_ICONS[el.dataset.team].replace('width="16" height="16"','width="30" height="30"');});
+document.querySelectorAll('[data-art]').forEach(function(el){var f=M.illustrations[el.dataset.art];el.innerHTML=typeof f==='function'?f(Number(el.dataset.size||128)):f;});
+})();
+</script>

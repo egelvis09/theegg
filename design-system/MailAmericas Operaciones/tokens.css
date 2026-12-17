@@ -1,0 +1,142 @@
+/* MailAmericas Operaciones — generated from tokens.json */
+:root, [data-theme="light"] {
+  --ma-color-mago-50: #f1f9ec; /* MAGO 50 — fondo muy suave. */
+  --ma-color-mago-100: #e3f3d8; /* MAGO 100 — fondo suave / seleccionado. */
+  --ma-color-mago-200: #d6ecc5; /* MAGO 200 — borde suave / badge. */
+  --ma-color-mago-300: #add989; /* MAGO 300 — acento claro. */
+  --ma-color-mago-400: #92cb5d; /* MAGO 400 — acento medio. */
+  --ma-color-mago-500: #76bd1d; /* MAGO 500 — acento verde brillante. */
+  --ma-color-mago-600: #568c13; /* MAGO 600 — color main / principal de marca. */
+  --ma-color-mago-main: #568c13; /* Alias del color main de MAGO (acción primaria AA). */
+  --ma-color-mago-700: #385d09; /* MAGO 700 — texto verde sobre fondo claro. */
+  --ma-color-mago-800: #294705; /* MAGO 800 — texto verde oscuro. */
+  --ma-color-mago-900: #1c3303; /* MAGO 900. */
+  --ma-color-mago-950: #0f1f01; /* MAGO 950. */
+  --ma-color-brand-green: #568c13; /* Acción primaria, éxito, paginación activa. */
+  --ma-color-brand-green-hover: #46730f; /* Hover de la acción primaria. */
+  --ma-color-brand-green-soft: #e3f3d8; /* Panel de escaneo, fondo de éxito. */
+  --ma-color-brand-orange: #ff8d0c; /* Acción de escaneo en Expedición / Cerrar series. */
+  --ma-color-brand-orange-hover: #e07800; /* Hover naranja. */
+  --ma-color-brand-orange-soft: #ffe7cc; /* Panel de escaneo naranja, fondo de advertencia. */
+  --ma-color-brand-amber-soft: #fedfa7; /* Encabezado ilustrado de modales de confirmación. */
+  --ma-color-neutral-ink: #0f1528; /* Títulos y texto principal. */
+  --ma-color-neutral-ink-2: #1e293b; /* Texto de interfaz. */
+  --ma-color-neutral-slate: #475569; /* Etiquetas y texto secundario. */
+  --ma-color-neutral-muted: #64748b; /* Texto terciario, estados vacíos. */
+  --ma-color-neutral-placeholder: #94a3b8; /* Placeholder de inputs. */
+  --ma-color-neutral-line: #cbd5e1; /* Bordes y divisores. */
+  --ma-color-neutral-line-soft: #e2e8f0; /* Bordes suaves, avatar. */
+  --ma-color-neutral-surface-2: #f1f5f9; /* Encabezado de tabla, pill, botón soft. */
+  --ma-color-neutral-bg: #f5f8fb; /* Fondo de página. */
+  --ma-color-neutral-surface: #ffffff; /* Tarjetas, hojas, modales. */
+  --ma-color-neutral-topbar: #424242; /* Barra superior. */
+  --ma-color-status-open: #b45f00; /* Badge Abierto (AA sobre texto blanco; el PDF usa #cc6d02). */
+  --ma-color-status-closed: #0073e0; /* Badge Cerrado / contador azul (AA; el PDF usa #0084ff). */
+  --ma-color-status-warning: #ffa035; /* Borde de advertencia. */
+  --ma-color-status-warning-ink: #b45309; /* Texto de advertencia inline. */
+  --ma-color-status-danger: #9a3412; /* Texto de Remover (AA sobre danger-soft; el diseño usa #c2410c). */
+  --ma-color-status-danger-soft: #fbd5cf; /* Fondo de Remover. */
+  --ma-color-status-serie: #7c3aed; /* Etiqueta SERIE en tarjetas. */
+  --ma-color-status-info-soft: #e0efff; /* Tag de código de serie. */
+  --ma-color-status-info-ink: #0060bb; /* Texto del tag de serie. */
+  --ma-color-status-badge-dark: #26303b; /* Contador neutro. */
+  --ma-shadow-card: 0 2px 6px rgba(15,21,40,.08); /* Tarjeta de serie. */
+  --ma-shadow-modal: 0 20px 50px rgba(15,21,40,.22); /* Modal. */
+  --ma-shadow-pill: 0 2px 4px rgba(0,0,0,.25); /* Píldora Operaciones. */
+}
+:root {
+  --ma-space-1: 4px; /* Separación mínima entre ícono y texto. */
+  --ma-space-2: 8px; /* Gap de botones e inputs. */
+  --ma-space-3: 12px; /* Gap entre controles relacionados. */
+  --ma-space-4: 16px; /* Padding de tarjetas y gap de títulos. */
+  --ma-space-5: 20px; /* Gap entre filtros y bloques. */
+  --ma-space-6: 24px; /* Separación entre secciones de la página. */
+  --ma-space-7: 28px; /* Padding horizontal de la barra superior. */
+  --ma-space-8: 36px; /* Margen lateral de la página. */
+  --ma-radius-sm: 4px; /* Paginación, alias. */
+  --ma-radius-md: 6px; /* Botones, inputs, badges. */
+  --ma-radius-lg: 10px; /* Hojas, tarjetas, paneles. */
+  --ma-radius-xl: 12px; /* Modales. */
+  --ma-radius-pill: 999px; /* Pills y chips. */
+  --ma-font-size-xs: 11px; /* Tiempos relativos, meta. */
+  --ma-font-size-sm: 12.5px; /* Celdas y etiquetas. */
+  --ma-font-size-md: 14px; /* Cuerpo, botones. */
+  --ma-font-size-lg: 16px; /* Título de panel de escaneo. */
+  --ma-font-size-xl: 20px; /* Título de sección y modal. */
+  --ma-font-size-2xl: 24px; /* Título de confirmación. */
+  --ma-font-size-3xl: 28px; /* Título de página, dato destacado. */
+  --ma-font-weight-regular: 400; /* Texto corrido. */
+  --ma-font-weight-medium: 500; /* Títulos. */
+  --ma-font-weight-semibold: 600; /* Botones, códigos. */
+  --ma-font-weight-bold: 700; /* Números grandes. */
+  --ma-size-control-sm: 30px; /* Botón de ícono. */
+  --ma-size-control-md: 36px; /* Botón por defecto. */
+  --ma-size-control-lg: 44px; /* Botón grande / táctil. */
+  --ma-size-avatar: 27px; /* Avatar. */
+  --ma-size-topbar: 52px; /* Altura de barra. */
+  --font-base: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --text-page-title: 500 28px/34px var(--font-base); /* Título de página junto a la flecha de regreso. */
+  --text-scan-value: 600 26px/32px var(--font-base); /* Datos de Último escaneado; se leen a distancia. */
+  --text-confirm-title: 500 24px/29px var(--font-base); /* Pregunta de una confirmación ilustrada. */
+  --text-section-title: 500 20px/26px var(--font-base); /* Títulos de sección y de modal. */
+  --text-body: 400 14px/20px var(--font-base); /* Texto de modales y descripciones. */
+  --text-button: 600 13.5px/16px var(--font-base); /* Etiquetas de botón. */
+  --text-cell: 400 12.5px/18px var(--font-base); /* Celdas de tabla, etiquetas de campo. */
+  --text-meta: 400 11px/14px var(--font-base); /* Tiempos relativos y datos secundarios. */
+}
+.page-title {
+  font-family: var(--font-base);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+}
+.scan-value {
+  font-family: var(--font-base);
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.confirm-title {
+  font-family: var(--font-base);
+  font-size: 24px;
+  line-height: 29px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.section-title {
+  font-family: var(--font-base);
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-base);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.button {
+  font-family: var(--font-base);
+  font-size: 13.5px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.cell {
+  font-family: var(--font-base);
+  font-size: 12.5px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.meta {
+  font-family: var(--font-base);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+}

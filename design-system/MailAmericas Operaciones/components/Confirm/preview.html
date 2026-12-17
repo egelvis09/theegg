@@ -1,0 +1,20 @@
+<!-- @dsCard group="Superposiciones" height=660 -->
+<div class="ma-root" style="padding:20px;background:var(--ma-color-neutral-bg);min-height:100%;">
+<div class="ma-modal ma-confirm" role="alertdialog" aria-labelledby="c1" style="margin:0 auto;max-height:none;">
+  <div class="ma-confirm__art"><span data-art="trolley"></span><button class="ma-modal__close" aria-label="Cerrar"><span data-icon="x"></span></button></div>
+  <div class="ma-confirm__body">
+    <h3 class="ma-confirm__title" id="c1">¿Deseas cerrar esta serie?</h3>
+    <p class="ma-confirm__text">Al cerrar la serie no podrás seguir agregando contenedores en ella.</p>
+    <div class="ma-info"><span>Proveedor</span><b>Agente Quality</b></div>
+    <div class="ma-info-grid"><div class="ma-info"><span>Servicio</span><b>Distribución</b></div><div class="ma-info"><span>Asignado a</span><span class="ma-avatars" style="display:inline-flex;"><span class="ma-avatar">AJ</span><span class="ma-avatar">AR</span></span></div></div>
+    <div class="ma-confirm__actions"><button class="ma-btn ma-btn--primary ma-btn--lg ma-btn--block">Cerrar y crear una nueva</button><button class="ma-btn ma-btn--soft ma-btn--lg ma-btn--block">Solo cerrar</button><button class="ma-btn ma-btn--ghost ma-btn--lg ma-btn--block">Cancelar</button></div>
+  </div>
+</div>
+</div>
+<script>
+(function(){var M=window.MAOps; if(!M) return;
+document.querySelectorAll('[data-icon]').forEach(function(el){el.style.display='inline-flex';el.innerHTML=M.I[el.dataset.icon]();});
+document.querySelectorAll('[data-team]').forEach(function(el){el.style.display='inline-flex';el.innerHTML=M.TEAM_ICONS[el.dataset.team].replace('width="16" height="16"','width="30" height="30"');});
+document.querySelectorAll('[data-art]').forEach(function(el){var f=M.illustrations[el.dataset.art];el.innerHTML=typeof f==='function'?f(Number(el.dataset.size||128)):f;});
+})();
+</script>

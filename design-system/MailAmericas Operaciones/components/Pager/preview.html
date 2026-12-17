@@ -1,0 +1,11 @@
+<!-- @dsCard group="Navegación" height=80 -->
+<div class="ma-root" style="padding:20px;background:var(--ma-color-neutral-bg);min-height:100%;">
+<div class="ma-pager"><button aria-label="Anterior"><span data-icon="chl"></span></button><span class="ma-pager__page" aria-current="page">1</span><button aria-label="Siguiente"><span data-icon="chr"></span></button></div>
+</div>
+<script>
+(function(){var M=window.MAOps; if(!M) return;
+document.querySelectorAll('[data-icon]').forEach(function(el){el.style.display='inline-flex';el.innerHTML=M.I[el.dataset.icon]();});
+document.querySelectorAll('[data-team]').forEach(function(el){el.style.display='inline-flex';el.innerHTML=M.TEAM_ICONS[el.dataset.team].replace('width="16" height="16"','width="30" height="30"');});
+document.querySelectorAll('[data-art]').forEach(function(el){var f=M.illustrations[el.dataset.art];el.innerHTML=typeof f==='function'?f(Number(el.dataset.size||128)):f;});
+})();
+</script>

@@ -1,0 +1,20 @@
+<!-- @dsCard group="Navegación" height=160 -->
+<div class="ma-root" style="padding:20px;background:var(--ma-color-neutral-bg);min-height:100%;">
+<div class="ma-tabs-row">
+  <div class="ma-tabs" role="tablist">
+    <button class="ma-tab" role="tab" aria-selected="true">Abiertos <span class="ma-count">2</span></button>
+    <button class="ma-tab" role="tab" aria-selected="false">Cerrados <span class="ma-count ma-count--blue">0</span></button>
+    <button class="ma-tab" role="tab" aria-selected="false">Seleccionados <span class="ma-count ma-count--green">26</span></button>
+    <button class="ma-tab" role="tab" aria-selected="false">Pendientes <span class="ma-count ma-count--soft">12</span></button>
+  </div>
+  <div class="ma-tabs-row__actions"><button class="ma-btn ma-btn--secondary"><span data-icon="plus"></span>Crear</button><button class="ma-btn ma-btn--primary"><span data-icon="cube"></span>Procesar</button></div>
+</div>
+<div class="ma-sheet"><span style="color:var(--ma-color-neutral-muted);">Contenido de la pestaña</span></div>
+</div>
+<script>
+(function(){var M=window.MAOps; if(!M) return;
+document.querySelectorAll('[data-icon]').forEach(function(el){el.style.display='inline-flex';el.innerHTML=M.I[el.dataset.icon]();});
+document.querySelectorAll('[data-team]').forEach(function(el){el.style.display='inline-flex';el.innerHTML=M.TEAM_ICONS[el.dataset.team].replace('width="16" height="16"','width="30" height="30"');});
+document.querySelectorAll('[data-art]').forEach(function(el){var f=M.illustrations[el.dataset.art];el.innerHTML=typeof f==='function'?f(Number(el.dataset.size||128)):f;});
+})();
+</script>

@@ -1,0 +1,20 @@
+<!-- @dsCard group="Superposiciones" height=680 -->
+<div class="ma-root" style="padding:20px;background:var(--ma-color-neutral-bg);min-height:100%;">
+<div class="ma-modal ma-confirm ma-confirm--wide" role="alertdialog" aria-labelledby="c2" aria-describedby="d2" style="margin:0 auto;max-height:none;">
+  <div class="ma-confirm__art"><span data-art="crate"></span><button class="ma-modal__close" aria-label="Cerrar sin agregar"><span data-icon="x"></span></button></div>
+  <div class="ma-confirm__body">
+    <h3 class="ma-confirm__title" id="c2"><span class="ma-confirm__title-code">CTJAPS55252026042800003</span>pertenece a una serie</h3>
+    <p class="ma-confirm__text" id="d2">La serie aún no se ha escaneado para expedición. Si agregas este contenedor solo, saldrá de la serie.</p>
+    <div class="ma-info ma-info--row"><span data-icon="box3d"></span><div><b style="font-size:15px;display:block;font-weight:500;">4 contenedores</b><span style="font-size:13px;color:var(--ma-color-neutral-slate);">SE2026092400001</span></div></div>
+    <div class="ma-confirm__actions"><button class="ma-btn ma-btn--primary ma-btn--lg ma-btn--block">Mantener en la serie</button><button class="ma-btn ma-btn--ghost ma-btn--lg ma-btn--block">Sacar de la serie y agregar</button></div>
+    <div class="ma-confirm__tip">Para expedir los 4 contenedores juntos, escanea el código de la serie <b>SE2026092400001</b>.</div>
+  </div>
+</div>
+</div>
+<script>
+(function(){var M=window.MAOps; if(!M) return;
+document.querySelectorAll('[data-icon]').forEach(function(el){el.style.display='inline-flex';el.innerHTML=M.I[el.dataset.icon]();});
+document.querySelectorAll('[data-team]').forEach(function(el){el.style.display='inline-flex';el.innerHTML=M.TEAM_ICONS[el.dataset.team].replace('width="16" height="16"','width="30" height="30"');});
+document.querySelectorAll('[data-art]').forEach(function(el){var f=M.illustrations[el.dataset.art];el.innerHTML=typeof f==='function'?f(Number(el.dataset.size||128)):f;});
+})();
+</script>

@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorting reglas y plantillas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+
+/* VOICE work: consola del sistema de sorting, idéntica a "Plantillas > Crear plantilla"
+   IDEA la plantilla existente con un tercer tipo, "Recepción de sacas", cuyas filas son condiciones en vez de reglas
+   PICTURE el bloque de resultado con los dos carteles reales y la prueba con una caja de ejemplo
+   COLOUR fondo #f6f8fa, menú blanco, tarjeta blanca, contenedor gris #eef1f5; verde #76bd1d y naranja #ff751f del requerimiento
+   TYPE Inter
+   LAYOUT menú 248px | contenido fluido; menú arriba y una columna bajo 900px */
+:root{color-scheme:light;--bg:#f5f8fb;--ink:#0f1528;--ink2:#1e293b;--slate:#475569;--muted:#64748b;--ph:#94a3b8;--line:#cbd5e1;--soft:#e2e8f0;--s2:#f1f5f9;--dark:#1e293b;--green:#568c13;--green-h:#46730f;--green-soft:#e3f3d8;--orange-soft:#ffe7cc;--desp:#76bd1d;--sort:#ff751f;--font:"Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--dark);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;transition:grid-template-columns .2s ease}
+.app.is-collapsed{grid-template-columns:72px minmax(0,1fr)}
+/* menú lateral */
+.side{background:#fff;border-right:1px solid var(--soft);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:hidden;transition:width .2s ease}
+.brand{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 0 12px;min-height:44px}
+.brand b{font-size:17px;font-weight:700;letter-spacing:-.2px;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.collapse{border:none;background:none;color:var(--ph);cursor:pointer;padding:6px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex:none;transition:background .15s,color .15s,transform .2s ease}
+.collapse:hover{background:var(--s2);color:var(--ink2)}
+.app.is-collapsed .brand{justify-content:center;padding:18px 8px 0;gap:4px}
+.app.is-collapsed .brand b span{display:none}
+.app.is-collapsed .collapse{transform:rotate(180deg)}
+.app.is-collapsed .org,.app.is-collapsed .grp{display:none}
+.app.is-collapsed .nav{padding:16px 10px 0;align-items:center}
+.app.is-collapsed .nav a,.app.is-collapsed .nav-parent{justify-content:center;padding:10px;width:44px;height:44px}
+.app.is-collapsed .nav a span,.app.is-collapsed .nav-parent span,.app.is-collapsed .nav-chev,.app.is-collapsed .nav-sub,.app.is-collapsed .nav-sep{display:none}
+.app.is-collapsed .me{padding:14px 8px 16px;display:flex;flex-direction:column;align-items:center}
+.app.is-collapsed .me>div{justify-content:center}
+.app.is-collapsed .me>div>div{display:none}
+.app.is-collapsed .me button{margin-top:10px}
+.org{padding:22px 12px 0}
+.org b{display:block;font-size:15px;font-weight:500}
+.org span{font-size:12.5px;color:var(--slate);letter-spacing:.3px}
+.grp{padding:28px 12px 0;font-size:12px;letter-spacing:1px;color:var(--muted);font-weight:500}
+.nav{padding:10px 12px 0;display:flex;flex-direction:column;gap:4px}
+.nav a,.nav-parent{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border:0;border-radius:8px;background:transparent;color:var(--ink2);text-decoration:none;font:inherit;font-size:15.5px;text-align:left;cursor:pointer}
+.nav a:hover,.nav-parent:hover{background:var(--bg)}
+.nav a[aria-current="page"]{background:var(--s2);font-weight:500;color:var(--ink)}
+.nav-parent.is-sec{font-weight:500;color:var(--ink)}
+.nav-chev{margin-left:auto;color:var(--muted);transition:transform .18s ease}
+.nav-parent[aria-expanded="true"] .nav-chev{transform:rotate(180deg)}
+.nav-sep{height:1px;background:var(--soft);margin:8px 6px}
+.nav-sub{display:flex;flex-direction:column;gap:2px;padding:2px 0 4px 30px}
+.nav-sub[hidden]{display:none}
+.nav-sub a{font-size:14.5px;padding:8px 12px;color:var(--ink2)}
+.nav svg{color:var(--slate);flex:none}
+.me{margin-top:auto;border-top:1px solid var(--soft);padding:16px 12px 18px}
+.me>div{display:flex;align-items:center;gap:12px}
+.av{width:44px;height:44px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--slate);font-weight:500}
+.me b{display:block;font-size:15px;font-weight:600}.me small{font-size:13px;color:var(--slate)}
+.me button{margin-top:12px;border:none;background:none;padding:6px;border-radius:6px;cursor:pointer;color:var(--ink2);display:flex}
+/* contenido */
+.main{padding:34px 34px 48px}
+.crumbs{display:flex;align-items:center;gap:10px;font-size:15.5px;color:var(--slate)}
+.crumbs b{color:var(--ink2);font-weight:500}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:6px 0 20px}
+.top h1{margin:0;font-size:28px;font-weight:600;letter-spacing:-.4px}
+.acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn{height:46px;border:none;border-radius:8px;padding:0 20px;font-size:15.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn--w{background:#fff;color:var(--ink)}.btn--w:hover{background:var(--s2)}
+.btn--pri{background:var(--green);color:#fff;font-weight:600}.btn--pri:hover{background:var(--green-h)}
+.btn--pri:disabled{background:var(--soft);color:#9aa6b4;cursor:not-allowed}
+.btn--sec{background:#fff;border:1px solid var(--line);height:40px;padding:0 14px;font-size:14px}.btn--sec:hover{background:var(--s2)}
+.why{width:100%;text-align:right;font-size:13px;color:var(--muted)}
+.card{background:#fff;border-radius:12px;padding:26px 18px 26px}
+.card h2{margin:0 0 14px;font-size:20px;font-weight:600;letter-spacing:-.2px}
+.card section+section{margin-top:30px}
+.lead{margin:-6px 0 14px;font-size:14px;color:var(--slate);max-width:760px}
+.inp,.sel{height:46px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 14px;font-size:15.5px;width:100%}
+.inp::placeholder{color:var(--ph)}
+.sel{appearance:none;-webkit-appearance:none;padding-right:40px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231e293b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;cursor:pointer}
+.sel:disabled,.inp:disabled{background-color:var(--bg);color:var(--muted);cursor:not-allowed}
+.inp:focus,.sel:focus{outline:none;border-color:var(--dark);box-shadow:0 0 0 3px rgba(30,41,59,.12)}
+.namerow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.namerow .inp{flex:1 1 320px}
+.seg{display:inline-flex;align-items:center;background:var(--s2);border:1px solid var(--soft);border-radius:8px;padding:3px;gap:2px}
+.seg button{height:30px;border:none;background:none;border-radius:6px;padding:0 12px;font-size:12.5px;font-weight:500;cursor:pointer;color:var(--slate);white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,21,40,.08);font-weight:600}
+label.l{display:flex;align-items:center;gap:6px;font-size:14.5px;color:var(--ink2);margin-bottom:8px}
+.q{width:18px;height:18px;border-radius:50%;background:var(--s2);color:var(--slate);font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;cursor:help}
+/* contenedor de filas (igual al de reglas de la plantilla) */
+.box{background:var(--s2);border-radius:14px;padding:12px}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) 24px;gap:12px;align-items:center}
+#rCrits .row{grid-template-columns:28px minmax(0,1fr)}
+.row+.row,.join+.row{margin-top:0}
+.num{width:28px;height:28px;border:1px solid var(--soft);border-radius:6px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13.5px;color:var(--ink2)}
+.rc{background:#fff;border:1px solid var(--soft);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 34px;gap:12px;align-items:end}
+.rc--rule{grid-template-columns:minmax(0,240px) 150px minmax(0,1fr) 34px}
+.rc .full{grid-column:1/-2}
+.join{display:flex;align-items:center;gap:8px;margin:6px 0 6px 40px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.4px}
+.join::after{content:"";flex:1;height:1px;background:var(--line)}
+.trash{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-bottom:6px}
+.trash:hover{background:var(--s2)}.trash:disabled{opacity:.4;cursor:not-allowed}
+.grip{color:var(--ph);display:flex;justify-content:center}
+.add{margin-top:0;border:1px solid var(--line);background:#fff;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;font-size:13.5px;font-weight:500;color:var(--ink2);cursor:pointer;border-radius:8px}
+.add:hover{background:var(--s2)}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.sec-head h2{margin:0}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;color:var(--slate);cursor:pointer}
+.sw input{appearance:none;-webkit-appearance:none;margin:0;width:36px;height:20px;border-radius:10px;background:var(--soft);border:1px solid var(--line);position:relative;cursor:pointer}
+.sw input::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s}
+.sw input:checked{background:var(--dark);border-color:var(--dark)}.sw input:checked::after{transform:translateX(16px)}
+/* resultado */
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.out{border:1px solid var(--soft);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;background:#fff}
+.out__h{padding:11px 14px;font-size:13.5px;font-weight:600;color:var(--slate);background:var(--bg);border-bottom:1px solid var(--soft)}
+.ban{margin:14px 14px 0;border-radius:10px;padding:16px 12px;text-align:center;color:var(--ink);font-weight:700;font-size:clamp(17px,2vw,22px);text-transform:uppercase;letter-spacing:-.2px}
+.ban--d{background:var(--desp)}.ban--s{background:var(--sort)}
+.out ul{list-style:none;margin:12px 14px 0;padding:0;display:grid;gap:8px;font-size:14px}
+.out li{display:flex;gap:8px;align-items:flex-start}.out li svg{flex:none;margin-top:2px}
+.out__f{margin-top:auto;padding:14px;display:flex;align-items:end;gap:8px}
+.out__f>div{flex:1}
+.half{max-width:420px;margin-top:14px}
+#modeRec,#modeRules{margin-top:30px}
+/* prueba */
+.test{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}.pill:hover{background:var(--s2)}
+.pk{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.pk th{background:var(--s2);text-align:left;font-weight:500;font-size:13px;padding:8px 10px}
+.pk th:first-child{border-radius:8px 0 0 8px}.pk th:last-child{border-radius:0 8px 8px 0}
+.pk td{padding:6px 10px;border-bottom:1px solid var(--soft)}
+.pk .sel,.pk .inp{height:38px;font-size:14px}.pk .n{width:90px}
+.verdict{border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;min-height:220px;color:var(--ink)}
+.verdict b{font-size:clamp(22px,2.6vw,30px);text-transform:uppercase;line-height:1.1}
+.verdict span{display:block;margin-top:8px;font-size:14.5px}
+.verdict small{display:block;margin-top:6px;font-size:13px;font-weight:600}
+.verdict--d{background:var(--desp)}.verdict--s{background:var(--sort)}.verdict--x{background:var(--s2);color:var(--slate)}
+.toast{position:fixed;right:24px;top:24px;background:var(--dark);color:#fff;border-radius:10px;padding:12px 16px;font-size:14px;box-shadow:0 10px 30px rgba(15,21,40,.25);opacity:0;transform:translateY(-8px);transition:.2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:none}
+@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;border-right:none;border-bottom:1px solid var(--soft);padding-bottom:8px}.org,.grp,.me,.collapse{display:none}.brand{padding:12px 16px}.nav{flex-direction:row;padding:0 12px;overflow-x:auto}.nav a{padding:8px 12px}.main{padding:20px 16px 40px}.res,.test{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.rc,.rc--rule{grid-template-columns:minmax(0,1fr) 34px}.rc>div{grid-column:1/2}.rc .trash{grid-column:2;grid-row:1}.row{grid-template-columns:28px minmax(0,1fr)}.grip{display:none}.join{margin-left:40px}.seg{width:100%;overflow-x:auto}.top h1{font-size:24px}}
+@media (prefers-reduced-motion:reduce){.toast,.sw input::after{transition:none}}
+
+/* añadidos: vistas, listas, barra de prototipos */
+[hidden],.view[hidden]{display:none!important}
+
+.proto{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.proto__fab{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(30,41,59,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font:600 13px/1 var(--font);cursor:pointer;box-shadow:0 8px 24px rgba(15,21,40,.22)}
+.proto__fab:hover{background:#0f1528}
+.proto__fab svg{transition:transform .18s ease}
+.proto.is-open .proto__fab svg.chev{transform:rotate(180deg)}
+.proto__pop{display:none;flex-direction:column;gap:12px;width:min(360px,calc(100vw - 32px));padding:14px;border-radius:14px;background:rgba(30,41,59,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);color:#fff;box-shadow:0 16px 40px rgba(15,21,40,.3)}
+.proto.is-open .proto__pop{display:flex}
+.proto .cta{height:32px;font-size:13px;padding:0 11px}
+.toast{top:auto!important;bottom:72px}
+.proto__k{font-size:12.5px;font-weight:600;letter-spacing:.3px;color:#cbd5e1;text-transform:uppercase}
+.proto__tabs{display:flex;gap:6px;flex-wrap:wrap}
+.cta{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap}
+.cta--on{background:var(--desp);color:var(--ink)}
+.cta--go{background:#fff;color:var(--ink)}
+.cta--go:hover{filter:brightness(1.05)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.steps a{color:#e2e8f0;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 11px;white-space:nowrap}
+.steps a:hover{background:rgba(255,255,255,.1)}
+.steps b{color:#fff}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px}
+.tbl th{background:var(--s2);text-align:left;font-weight:500;font-size:13.5px;padding:10px 14px;white-space:nowrap}
+.tbl th:first-child{border-radius:8px 0 0 8px}.tbl th:last-child{border-radius:0 8px 8px 0}
+.tbl tbody tr{height:54px}
+.tbl td{padding:12px 14px;border-bottom:1px solid var(--soft);vertical-align:middle}
+.chips-sel{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip-sel{height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13px;font-weight:500;color:var(--ink2);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.chip-sel:hover{background:var(--s2);border-color:var(--ph)}
+.chip-sel .chk{display:none;width:14px;height:14px;flex:none}
+.chip-sel[aria-pressed="true"]{background:#26303b;border-color:#26303b;color:#fff}
+.chip-sel[aria-pressed="true"] .chk{display:inline-flex}
+.tbl td.nm{font-weight:500}
+.tbl tr.is-new td{animation:fl 2s ease-out}
+@keyframes fl{from{background:#eaf6db}to{background:transparent}}
+.lvl{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border-radius:6px;padding:3px 9px;white-space:nowrap}
+.lvl--pkg{background:#e0efff;color:#0060bb}
+.lvl--box{background:#fff1e6;color:#9a3d00}
+.lvl--t{background:var(--s2);color:var(--ink2)}
+.sum{color:var(--slate);font-size:14px}
+.empty{padding:40px 14px;text-align:center;color:var(--muted)}
+.listhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.newtag{font-size:11px;font-weight:700;background:#fff1e6;color:#9a3d00;border-radius:4px;padding:1px 6px;margin-left:6px}
+.hint{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:1px solid var(--soft);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--ink2);margin-bottom:14px}
+.hint svg{flex:none;margin-top:1px;color:var(--slate)}
+.rc--pk{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) 34px}
+.unit{position:relative}.unit .inp{padding-right:44px}.unit span{position:absolute;right:14px;bottom:13px;color:var(--ph);font-size:14px}
+.msel{position:relative}
+.msel__btn{height:46px;width:100%;border:1px solid var(--line);border-radius:8px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;padding:0 36px 0 12px;display:flex;align-items:center;gap:6px;cursor:pointer;text-align:left;box-sizing:border-box;overflow:hidden}
+.msel__btn:focus-visible,.msel.open .msel__btn{outline:none;border-color:var(--dark);box-shadow:0 0 0 3px rgba(30,41,59,.12)}
+.msel__ph{color:var(--ph);font-size:15px;white-space:nowrap}
+.msel__val{font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.msel__cnt{flex:none;background:var(--s2);border:1px solid var(--soft);border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600;color:var(--ink2)}
+.msel__note{grid-column:1/-1;margin-top:2px;font-size:12.5px;color:var(--slate);line-height:1.35;background:var(--bg);border-radius:6px;padding:6px 10px}
+.msel__ph{color:var(--ph);font-size:15px}
+.msel__tag{display:inline-flex;align-items:center;gap:5px;background:var(--s2);border:1px solid var(--soft);border-radius:6px;padding:2px 8px;font-size:13px;font-weight:500;color:var(--ink2)}
+.msel__x{border:none;background:none;padding:0;color:var(--slate);cursor:pointer;font-size:14px;line-height:1;display:inline-flex;align-items:center}
+.msel__x:hover{color:var(--ink)}
+.msel__menu{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(15,21,40,.14);padding:6px;max-height:220px;overflow:auto}
+.msel__opt{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--ink2);cursor:pointer;user-select:none}
+.msel__opt:hover{background:var(--bg)}
+.msel__opt input{width:16px;height:16px;margin:0;accent-color:var(--green);cursor:pointer}
+.msel__foot{display:flex;justify-content:space-between;align-items:center;padding:6px 10px 2px;margin-top:4px;border-top:1px solid var(--soft);font-size:12.5px;color:var(--slate)}
+.msel__clr{border:none;background:none;color:var(--ink2);font-weight:600;cursor:pointer;padding:2px 4px;border-radius:4px}
+.msel__clr:hover{background:var(--s2)}
+/* crear orden */
+.ord-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.ord-kpi{background:#fff;border:1px solid var(--soft);border-radius:10px;padding:14px 16px}
+.ord-kpi small{display:block;font-size:12.5px;color:var(--slate);margin-bottom:4px}
+.ord-kpi b{font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.ord-kpi--g b{color:var(--green)}.ord-kpi--a b{color:#d97706}
+.ord-list{display:flex;flex-direction:column;gap:10px}
+.ord-row{background:#fff;border:1px solid var(--soft);border-radius:10px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;transition:border-color .15s}
+.ord-row:hover{border-color:var(--line)}
+.ord-row--active{border-left:4px solid #eab308}
+.ord-row__top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ord-row__code{font-size:15.5px;font-weight:700;color:var(--ink)}
+.ord-mode{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600}
+.ord-mode--sorter{background:#e0efff;color:#0060bb}
+.ord-mode--class{background:#fef3c7;color:#b45309}
+.ord-mode--rec{background:var(--orange-soft);color:#9a3d00}
+.ord-row__stat{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--slate)}
+.ord-row__sub{margin-top:6px;font-size:12.5px;color:var(--slate);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ord-row__sub span+span::before{content:"|";margin-right:8px;color:var(--line)}
+.ord-row__r{display:flex;align-items:center;gap:10px;flex:none}
+.ord-st-sel{height:34px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 28px 0 10px;font-size:13px;font-weight:500;color:var(--ink);appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;cursor:pointer}
+.ord-st-txt{font-size:13px;color:var(--slate);display:inline-flex;align-items:center;gap:6px}
+@media (max-width:900px){.ord-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.ord-row{flex-direction:column;align-items:flex-start}.ord-row__r{width:100%;justify-content:flex-end}}
+.ord-card{background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--soft)}
+.ord-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:0}
+.ord-col{padding:24px 26px}
+.ord-col+.ord-col{border-left:1px solid var(--soft)}
+.ord-col h2{margin:0 0 18px;font-size:18px;font-weight:600;color:var(--ink)}
+.frow{display:grid;grid-template-columns:148px minmax(0,1fr);gap:12px;align-items:start;margin-bottom:16px}
+.frow__l{font-size:13.5px;font-weight:500;color:var(--ink2);padding-top:10px}
+.frow__l.pt0{padding-top:2px}
+.radios{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:2px}
+.rad{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--ink2);cursor:pointer}
+.rad input{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:0;border-radius:50%;border:1.5px solid var(--line);background:#fff;display:grid;place-content:center;cursor:pointer}
+.rad input:checked{border-color:var(--green);background:var(--green)}
+.rad input:checked::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+.awb-picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.awb-chip{height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:500;color:var(--ink2);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.awb-chip:hover{background:var(--s2)}
+.awb-chip[aria-pressed="true"]{background:#26303b;border-color:#26303b;color:#fff}
+.chutes{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px;margin-bottom:16px}
+.chute{height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;background:var(--s2);color:var(--muted)}
+.chute.on{background:var(--green-soft);color:#2f5f0a}
+.prev-list{border-top:1px solid var(--soft)}
+.prev-acc{border-bottom:1px solid var(--soft)}
+.prev-acc summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;font-size:14px;cursor:pointer;color:var(--ink)}
+.prev-acc summary::-webkit-details-marker{display:none}
+.prev-acc__l{display:flex;align-items:center;gap:10px;font-weight:500}
+.prev-acc__l svg{color:var(--slate);transition:transform .15s;flex:none}
+.prev-acc[open] .prev-acc__l svg{transform:rotate(180deg)}
+.prev-acc__r{font-size:13px;color:var(--slate);white-space:nowrap}
+.prev-acc__b{padding:2px 0 14px 26px;display:flex;flex-direction:column;gap:8px}
+.prev-crit{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--ink)}
+.prev-crit svg{width:15px;height:15px;color:var(--slate);flex:none}
+.prev-crit__k{font-weight:500;color:var(--ink2)}
+.prev-pill{display:inline-flex;align-items:center;background:var(--s2);border-radius:6px;padding:2px 8px;font-size:12.5px;font-weight:500;color:var(--slate)}
+.ord-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 26px;border-top:1px solid var(--soft);background:#fff}
+@media (max-width:960px){.ord-grid{grid-template-columns:minmax(0,1fr)}.ord-col+.ord-col{border-left:none;border-top:1px solid var(--soft)}.frow{grid-template-columns:minmax(0,1fr);gap:6px}}
+.rc--rec{grid-template-columns:minmax(0,1.5fr) 28px minmax(0,1fr) 34px;align-items:center}
+.rc--rec .ar{color:var(--ph);display:flex;justify-content:center;padding-top:24px}
+.rc--rec .trash{margin:24px 0 0}
+.crit-sum{font-size:13px;color:var(--slate);margin-top:6px;min-height:18px}
+.crit-sum b{font-weight:500;color:var(--ink2)}
+.rp{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border-radius:8px;font-weight:600;font-size:14.5px;border:1px solid;white-space:nowrap}
+.rp i{width:10px;height:10px;border-radius:50%;flex:none}
+.rp--d{background:var(--green-soft);border-color:#c6e3b3;color:var(--ink)}.rp--d i{background:var(--green)}
+.rp--s{background:var(--orange-soft);border-color:#ffd2a3;color:var(--ink)}.rp--s i{background:#e07800}
+.rp small{font-weight:500;font-size:12.5px;opacity:.85}
+.fixed{display:grid;grid-template-columns:28px minmax(0,1fr) 24px;gap:12px;align-items:center;margin-top:4px}
+.fixed .rc{background:#fff;grid-template-columns:minmax(0,1.5fr) 28px minmax(0,1fr) 34px;align-items:center;border-color:#ffd3b0}
+.fixed .rc .ar{padding-top:0}
+.fixed .num{color:var(--slate)}
+.fixed b{display:block;font-size:15px;font-weight:600}
+.lock{color:var(--muted);font-size:13px}
+.split{display:flex;align-items:center;gap:10px;margin:14px 0 10px 40px;font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.3px;text-transform:uppercase}
+.split::after{content:"";flex:1;height:1px;background:var(--line)}
+#tAddWrap .add{margin-top:6px}
+.inline-link{color:var(--ink2);font-weight:600}
+.tpl-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.date-pill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--soft);border-radius:8px;background:#fff;font-size:13px;color:var(--ink2);white-space:nowrap}
+.tpl-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 18px;border:1px solid var(--soft);border-radius:10px;background:#fff;transition:border-color .15s}
+.tpl-row:hover{border-color:var(--line)}
+.tpl-row.is-muted .tpl-row__nm{color:var(--slate)}
+.tpl-row__top{display:flex;align-items:center;gap:8px}
+.tpl-row__nm{font-size:15.5px;font-weight:600;color:var(--ink)}
+.tpl-row__more{color:var(--muted);font-weight:700;letter-spacing:1px;font-size:14px}
+.tpl-row__sub{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:13px;color:var(--slate)}
+.tpl-row__sep{color:var(--line)}
+.st-pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:6px;font-size:12px;font-weight:600}
+.st-pill--act{background:#e6f6e6;color:#1f7a34}
+.st-pill--bor{background:#fff0db;color:#b45309}
+.st-pill--des{background:#f1f5f9;color:#64748b}
+.tpl-row__r{display:flex;align-items:center;gap:12px;flex:none}
+.scope-pill{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:8px;background:var(--green-soft);border:1px solid #c6e3b3;color:#2f5208;font-size:13px;font-weight:600;white-space:nowrap}
+.scope-pill--sort{background:#e6f0ff;border-color:#bfd6ff;color:#1d4ed8}
+.grp--2{padding-top:18px;margin-top:14px;border-top:1px solid var(--soft)}
+@media (max-width:900px){.steps{margin-left:0}body{padding-bottom:150px}.side{height:auto!important}}
+@media (max-width:640px){.rc--pk{grid-template-columns:minmax(0,1fr) 34px}.rc--rec,.fixed .rc{grid-template-columns:minmax(0,1fr)}.rc--rec .ar,.fixed .ar{display:none}.rc--rec .trash{margin:0}.tbl .hide-s{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="sidebar">
+    <div class="brand"><b><span>MailAmericas</span><svg width="16" height="18" viewBox="0 0 18 19" aria-hidden="true"><path d="M3 4h10.5v13" fill="none" stroke="#8cc63f" stroke-width="2.4"/><path d="M7 1h9.5v13" fill="none" stroke="#0f1528" stroke-width="2.4"/></svg></b><button class="collapse" id="sideToggle" type="button" aria-label="Contraer menú" aria-expanded="true" title="Contraer menú"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></svg></button></div>
+    <div class="org"><b>MailAmericas USA</b><span>HUB_MIAMI</span></div>
+    <div class="grp">OPERACIÓN</div>
+    <nav class="nav" aria-label="Principal">
+      <a href="#sort-ordenes" data-nav="sort-ordenes" title="Órdenes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 13l2 2 4-4"/></svg><span>Órdenes</span></a>
+      <a href="#sort-plantillas" data-nav="sort-plantillas" title="Plantillas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 13h7M9 17h7M6.5 13h.01M6.5 17h.01"/></svg><span>Plantillas</span></a>
+      <a href="#sort-reglas" data-nav="sort-reglas" title="Reglas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/></svg><span>Reglas</span></a>
+      <div class="nav-sep" aria-hidden="true"></div>
+      <button class="nav-parent is-sec" type="button" id="recToggle" aria-expanded="true" title="Recepción de sacas">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+        <span>Recepción de sacas</span>
+        <svg class="nav-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="nav-sub" id="recSub">
+        <a href="#rec-ordenes" data-nav="rec-ordenes" title="Órdenes de recepción"><span>Órdenes</span></a>
+        <a href="#rec-plantillas" data-nav="rec-plantillas" title="Plantillas de recepción"><span>Plantillas</span></a>
+        <a href="#rec-reglas" data-nav="rec-reglas" title="Reglas de recepción"><span>Reglas</span></a>
+      </div>
+    </nav>
+    <div class="me"><div><span class="av">EO</span><div><b>Elber Operador</b><small>Operator</small></div></div><button type="button" aria-label="Cerrar sesión"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8M10 12h10M17 9l3 3-3 3"/></svg></button></div>
+  </aside>
+
+  <main class="main">
+    <div class="proto" id="protoCtrl" role="region" aria-label="Controlador de prototipos">
+      <div class="proto__pop" id="protoPop">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span class="proto__k">Prototipos</span>
+          <div class="proto__tabs">
+            <a class="cta cta--go" href="#go-plano">Plano del Hub <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            <a class="cta cta--go" href="#go-fulfillment">Fulfillment · Inbound <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            <a class="cta cta--go" href="#go-pda">PDA <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            <a class="cta cta--go" href="#go-expedicion">Expedición <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            <a class="cta cta--on" href="#rec-reglas" aria-current="page">Sorting · Reglas y plantillas</a>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span class="proto__k">Recorrido sugerido</span>
+          <div class="steps" style="margin-left:0" aria-label="Recorrido sugerido">
+            <a href="#crear-regla"><b>1</b> Crea una regla de caja</a>
+            <a href="#crear-plantilla"><b>2</b> Úsala en una plantilla de Recepción</a>
+            <a href="#go-fulfillment"><b>3</b> Escanea en Inbound ↗</a>
+          </div>
+        </div>
+      </div>
+      <button class="proto__fab" type="button" id="protoFab" aria-expanded="false" aria-controls="protoPop">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8cc63f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Prototipos</span>
+        <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+      </button>
+    </div>
+
+    <!-- REGLAS -->
+    <div class="view" id="v-reglas">
+      <div class="listhead">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="margin:0;font-size:28px;font-weight:600;letter-spacing:-.4px">Reglas</h1><span class="scope-pill" id="ruleScopeBadge">Recepción de sacas</span></div>
+        <a class="btn btn--pri" href="#crear-regla" style="text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Crear regla</a>
+      </div>
+      <div class="card">
+        <div class="listhead">
+          <div style="font-size:13.5px;color:var(--slate)" id="ruleScopeDesc">Reglas que evalúan la caja (CN35) al escanear en Inbound.</div>
+          <input class="inp" id="ruleSearch" type="search" placeholder="Buscar regla…" aria-label="Buscar regla" style="width:240px;height:36px;font-size:13.5px">
+        </div>
+        <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Nombre</th><th>Evalúa</th><th>Criterios</th><th class="hide-s">Usada en</th></tr></thead><tbody id="ruleRows"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- CREAR REGLA -->
+    <div class="view" id="v-crear-regla" hidden>
+      <div class="crumbs"><a href="#rec-reglas" id="rCrumbBack" style="color:inherit;text-decoration:none">Reglas</a><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><span id="rCrumbScope">Recepción de sacas</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><b>Crear regla</b></div>
+      <div class="top"><h1>Crear nueva regla</h1><div class="acts"><a class="btn btn--w" href="#rec-reglas" id="rDisc" style="text-decoration:none">Descartar</a><button class="btn btn--pri" type="button" id="rCreate" disabled>Crear regla</button><span class="why" id="rWhy"></span></div></div>
+      <div class="card">
+        <section>
+          <h2><label for="rName">Nombre de la regla</label></h2>
+          <div class="namerow">
+            <input class="inp" id="rName" placeholder="Nombre de la regla">
+            <span class="scope-pill" id="rLvlBadge">Recepción de sacas · Caja (CN35)</span>
+          </div>
+        </section>
+        <section id="rSecCrit" style="margin-top:30px">
+          <div class="sec-head">
+            <h2>Criterios</h2>
+            <button class="add" type="button" id="rAdd"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Agregar criterio</button>
+          </div>
+          <div class="hint" id="rHint"></div>
+          <div class="box"><div id="rCrits"></div></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- PLANTILLAS -->
+    <div class="view" id="v-plantillas" hidden>
+      <div class="listhead">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="margin:0;font-size:28px;font-weight:600;letter-spacing:-.4px">Plantillas</h1><span class="scope-pill" id="tplScopeBadge">Recepción de sacas</span></div>
+        <a class="btn btn--pri" href="#crear-plantilla" style="text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Crear plantilla</a>
+      </div>
+      <div class="card">
+        <div class="tpl-bar" id="tplTypeBar">
+          <div class="seg" role="group" aria-label="Filtrar por tipo de plantilla" id="tplTypeFilter">
+            <button type="button" data-tf="all" aria-pressed="true">Todos (<span id="tfAll">0</span>)</button>
+            <button type="button" data-tf="sorter" aria-pressed="false">Sorter (<span id="tfSort">0</span>)</button>
+            <button type="button" data-tf="class" aria-pressed="false">Classification (<span id="tfClass">0</span>)</button>
+          </div>
+          <span class="date-pill"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>14/12/2026 - 14/12/2026</span>
+        </div>
+        <div class="listhead">
+          <input class="inp" id="tplSearch" type="search" placeholder="Buscar…" aria-label="Buscar plantillas" style="width:240px;height:36px;font-size:13.5px">
+          <div class="chips-sel" role="group" aria-label="Filtrar por estado" id="tplStateFilter">
+            <button class="chip-sel" type="button" data-ts="Activo" aria-pressed="false"><svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Activas</button>
+            <button class="chip-sel" type="button" data-ts="Borrador" aria-pressed="false"><svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Borradores</button>
+            <button class="chip-sel" type="button" data-ts="Desactivado" aria-pressed="false"><svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Desactivadas</button>
+          </div>
+        </div>
+        <div class="ord-list" id="tplRows"></div>
+      </div>
+    </div>
+
+    <!-- CREAR PLANTILLA -->
+    <div class="view" id="v-crear-plantilla" hidden>
+      <div class="crumbs"><a href="#rec-plantillas" id="tCrumbBack" style="color:inherit;text-decoration:none">Plantillas</a><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><span id="tCrumbScope">Recepción de sacas</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><b>Crear plantilla</b></div>
+      <div class="top"><h1>Crear nueva plantilla</h1><div class="acts"><a class="btn btn--w" href="#rec-plantillas" id="tDisc" style="text-decoration:none">Descartar</a><button class="btn btn--pri" type="button" id="tCreate" disabled>Crear plantilla</button><span class="why" id="tWhy"></span></div></div>
+      <div class="card">
+        <section>
+          <h2><label for="tName">Nombre de la Plantilla</label></h2>
+          <div class="namerow">
+            <input class="inp" id="tName" placeholder="Nombre de la plantilla">
+            <span class="scope-pill" id="tTypeBadge">Recepción de sacas</span>
+            <div class="seg" role="group" aria-label="Tipo de plantilla" id="tType" hidden><button type="button" data-m="sorter" aria-pressed="true">Sorter</button><button type="button" data-m="class" aria-pressed="false">Classification</button></div>
+          </div>
+        </section>
+        <section style="margin-top:30px">
+          <div class="sec-head">
+            <h2>Reglas</h2>
+            <button class="add" type="button" id="tAdd"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Agregar regla</button>
+          </div>
+          <div class="hint" id="tHint"></div>
+          <div class="box"><div id="tRows"></div><div id="tFixed"></div></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ÓRDENES -->
+    <div class="view" id="v-ordenes" hidden>
+      <div class="listhead">
+        <div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="margin:0;font-size:28px;font-weight:600;letter-spacing:-.4px">Órdenes</h1><span class="scope-pill" id="ordScopeBadge">Recepción de sacas</span></div>
+          <div style="font-size:13.5px;color:var(--slate);margin-top:2px">Visualizar información de órdenes y filtrar búsquedas.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn btn--pri" href="#crear-orden" style="text-decoration:none;height:38px;font-size:14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Cargar orden</a>
+        </div>
+      </div>
+      <div class="ord-kpis">
+        <div class="ord-kpi ord-kpi--g"><small>Órdenes activas (hoy)</small><b id="okAct">1</b></div>
+        <div class="ord-kpi"><small id="okSacLbl">Sacas recibidas</small><b id="okSac">18</b></div>
+        <div class="ord-kpi"><small>Paquetes procesados</small><b id="okPak">1,420</b></div>
+        <div class="ord-kpi ord-kpi--a"><small>Órdenes finalizadas</small><b id="okFin">2</b></div>
+      </div>
+      <div class="card">
+        <div class="listhead">
+          <input class="inp" id="ordSearch" type="search" placeholder="Buscar…" aria-label="Buscar órdenes" style="width:240px;height:36px;font-size:13.5px">
+          <div class="chips-sel" role="group" aria-label="Filtrar por estado" id="ordFilter">
+            <button class="chip-sel" type="button" data-of="En proceso" aria-pressed="false"><svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>En proceso</button>
+            <button class="chip-sel" type="button" data-of="Finalizado" aria-pressed="false"><svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Finalizado</button>
+            <button class="chip-sel" type="button" data-of="Cancelado" aria-pressed="false"><svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Cancelado</button>
+          </div>
+        </div>
+        <div class="ord-list" id="ordRows"></div>
+      </div>
+    </div>
+
+    <!-- CREAR ORDEN -->
+    <div class="view" id="v-crear-orden" hidden>
+      <div class="crumbs"><a href="#rec-ordenes" id="oCrumbBack" style="color:inherit;text-decoration:none">Órdenes</a><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><span id="oCrumbScope">Recepción de sacas</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><b>Crear orden</b></div>
+      <div class="top"><h1>Cargar orden con criterios</h1></div>
+      <div class="ord-card">
+        <div class="ord-grid">
+          <div class="ord-col">
+            <h2 id="oTitle">Orden #ORD92882224</h2>
+            <div class="frow">
+              <div class="frow__l pt0">Modo de operación</div>
+              <div>
+                <span class="scope-pill" id="oModeBadge">Recepción de sacas</span>
+                <div class="radios" id="oMode" hidden>
+                  <label class="rad"><input type="radio" name="omode" value="sorter" checked>Sorter</label>
+                  <label class="rad"><input type="radio" name="omode" value="class">Clasificación</label>
+                </div>
+              </div>
+            </div>
+            <div class="frow" id="oContRow" hidden>
+              <div class="frow__l pt0">Contenerización</div>
+              <div><label class="sw"><input type="checkbox" id="oCont"> Activado</label></div>
+            </div>
+            <div class="frow">
+              <label class="frow__l" for="oTpl">Plantilla*</label>
+              <div><select class="sel" id="oTpl"></select></div>
+            </div>
+            <div class="frow" id="oFromRow">
+              <label class="frow__l" for="oFrom">Desde*</label>
+              <div><select class="sel" id="oFrom"><option value="all">Todos los tiempos</option><option value="today">Hoy (turno actual)</option><option value="24h">Últimas 24 horas</option><option value="7d">Últimos 7 días</option></select></div>
+            </div>
+            <div class="frow" id="oSrcRow">
+              <div class="frow__l" id="oSrcLbl">Paquetes*</div>
+              <div>
+                <div class="seg" id="oSrcSeg" role="group" aria-label="Tipo de carga" style="width:100%;display:grid;grid-template-columns:1fr 1fr"></div>
+                <div style="margin-top:10px">
+                  <label class="l" id="oInpLbl" for="oSearch">Guía aérea</label>
+                  <input class="inp" id="oSearch" placeholder="Buscar…" style="height:42px;font-size:14px">
+                </div>
+                <div class="awb-picks" id="oPicks"></div>
+              </div>
+            </div>
+          </div>
+          <div class="ord-col">
+            <h2>Previsualización</h2>
+            <div id="oPreview"></div>
+          </div>
+        </div>
+        <div class="ord-foot">
+          <a class="btn btn--w" href="#ordenes" style="text-decoration:none;border:1px solid var(--line)">Descartar</a>
+          <button class="btn btn--pri" type="button" id="oCreate" disabled>Crear orden</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TRASH='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',GRIP='<svg width="12" height="20" viewBox="0 0 12 20" fill="currentColor" aria-hidden="true"><circle cx="3" cy="4" r="1.6"/><circle cx="9" cy="4" r="1.6"/><circle cx="3" cy="10" r="1.6"/><circle cx="9" cy="10" r="1.6"/><circle cx="3" cy="16" r="1.6"/><circle cx="9" cy="16" r="1.6"/></svg>';
+const FF="#go-fulfillment";
+/* catálogo actual de tipos + Canal (nuevo). box: disponible para reglas de caja */
+const T={
+ peso:{l:"Peso",k:"num",u:"Kg"},valor:{l:"Valor del paquete",k:"num",u:"USD",box:1,nuevo:1},cpr:{l:"Código postal rango",k:"txt"},
+ prov:{l:"Proveedor de distribución",k:"cat",v:["Correos de Chile","Estafeta","Servientrega","Urbano"]},
+ codserv:{l:"Código de servicio",k:"cat",v:["STD-01","EXP-02","REG-03"]},
+ tserv:{l:"Tipos de servicios",k:"cat",v:["Registrado","Estándar","Express"]},
+ ddu:{l:"DDU/DDP",k:"cat",v:["DDU","DDP"]},med:{l:"Medidas (length, width, height)",k:"num",u:"cm"},
+ cpl:{l:"Código postal lista",k:"txt"},adm1:{l:"Admin Level 1",k:"txt"},adm2:{l:"Admin Level 2",k:"txt"},adm3:{l:"Admin Level 3",k:"txt"},
+ cli:{l:"Clientes",k:"cat",v:["Shein","AliExpress","Temu"]},hs:{l:"HS Code",k:"txt"},prc:{l:"PRC",k:"txt"},
+ pais:{l:"País",k:"cat",box:1,v:["Chile","México","Colombia","Perú","Brasil"]},zona:{l:"Zona",k:"cat",v:["Norte","Centro","Sur"]},
+ buyer:{l:"Buyer ID",k:"txt"},pudo:{l:"PUDO",k:"txt"},ship:{l:"Shipper",k:"cat",v:["Shein Logistics","Cainiao"]},
+ canal:{l:"Canal",k:"cat",box:1,nuevo:1,v:["Postal","Comercial"]}
+};
+const OPB={same:"Igual en toda la caja",all:"Mismo valor, dentro de",none:"Ninguno es"},OPP={is:"Es",not:"No es"};
+let rid=4,tid=3;
+const S={
+ rules:[
+  {id:1,name:"Pesos y medidas máximos",lvl:"pkg",crit:[{t:"peso",a:"",b:"2"}]},
+  {id:2,name:"Prioridad Chile",lvl:"pkg",crit:[{t:"pais",op:"is",v:"Chile"}]},
+  {id:3,name:"Caja homogénea · país y canal",lvl:"box",crit:[{t:"pais",op:"same"},{t:"canal",op:"same"}]}
+ ],
+ tpls:[
+  {id:1,name:"Sorter Miami · turno día",type:"sorter",st:"Activo",chutes:22,rows:[{r:1,cap:200},{r:2,cap:150,ruta:1}]},
+  {id:2,name:"Recepción HUB Miami",type:"rec",st:"Activo",rows:[{r:3}]},
+  {id:3,name:"Clasificación Express",type:"class",st:"Borrador",chutes:12,rows:[{r:2,cap:120}]}
+ ],
+ orders:[
+  {code:"OD-20261214-1",mode:"rec",tpl:"Recepción HUB Miami",sacas:18,paks:1420,at:"14 Dec 2026 08:30",wh:"HUB_MIAMI",st:"En proceso"},
+  {code:"OD-20261213-4",mode:"sorter",tpl:"Sorter Miami · turno día",sacas:12,paks:1233,at:"13 Dec 2026 15:16",wh:"HUB_MIAMI",st:"Finalizado"},
+  {code:"OD-20261212-2",mode:"class",tpl:"Clasificación Express",sacas:8,paks:640,at:"12 Dec 2026 11:05",wh:"HUB_MIAMI",st:"Finalizado"}
+ ],
+ scope:"rec",tf:"all",ts:"all",of:"all",flashR:0,flashT:0,flashO:""
+};
+const TT={sorter:"Sorter",class:"Classification",rec:"Recepción de sacas"};
+const opt=(list,sel,ph)=>(ph?`<option value="" ${sel?"":"selected"} disabled>${ph}</option>`:"")+list.map(([v,l])=>`<option value="${esc(v)}"${String(v)===String(sel)?" selected":""}>${esc(l)}</option>`).join("");
+const valsOf=c=>Array.isArray(c.vs)?c.vs:(c.v?[c.v]:[]);
+const sumCrit=c=>{const d=T[c.t];if(!d)return"";if(c.op==="same")return`${d.l} igual en toda la caja`;const vs=valsOf(c),vTxt=vs.length>1?`(${vs.join(" o ")})`:(vs[0]||"");if(c.op==="all")return`Mismo ${d.l.toLowerCase()} en toda la caja: ${vTxt}`;if(c.op==="none")return`Ningún ${d.l.toLowerCase()} = ${vTxt}`;if(d.k==="num")return`${d.l} ${c.a?`desde ${c.a} `:""}${c.b?`hasta ${c.b} `:""}${d.u}`;return`${d.l} ${c.op==="not"?"no es":"es"} ${vTxt}`};
+const usedIn=r=>S.tpls.filter(t=>t.rows.some(x=>+x.r===r.id)).map(t=>t.name);
+const lvlChip=l=>l==="box"?'<span class="lvl lvl--box">Caja (CN35)</span>':'<span class="lvl lvl--pkg">Paquete</span>';
+let tT=0;const toast=(h)=>{const el=$("toast");el.innerHTML=h;el.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>el.classList.remove("on"),4200)};
+
+/* ---------- lista de reglas ---------- */
+function setScopeBadge(el,isRec){el.textContent=isRec?"Recepción de sacas":"Sorting";el.classList.toggle("scope-pill--sort",!isRec)}
+function renderRules(){
+  const q=($("ruleSearch")?.value||"").trim().toLowerCase(),isRec=S.scope==="rec",lvl=isRec?"box":"pkg";
+  setScopeBadge($("ruleScopeBadge"),isRec);
+  $("ruleScopeDesc").textContent=isRec?"Reglas que evalúan la caja (CN35) al escanear en Inbound.":"Reglas que evalúan cada paquete en Sorter y Classification.";
+  const list=S.rules.filter(r=>r.lvl===lvl&&(!q||r.name.toLowerCase().includes(q)||r.crit.some(c=>sumCrit(c).toLowerCase().includes(q))));
+  $("ruleRows").innerHTML=list.length?list.map(r=>`<tr class="${r.id===S.flashR?"is-new":""}"><td class="nm">${esc(r.name)}</td><td>${lvlChip(r.lvl)}</td><td class="sum">${r.crit.map(c=>esc(sumCrit(c))).join(" · ")}</td><td class="sum hide-s">${esc(usedIn(r).join(", ")||"—")}</td></tr>`).join(""):`<tr><td colspan="4"><div class="empty">No hay reglas que coincidan.</div></td></tr>`;
+}
+$("ruleSearch").addEventListener("input",renderRules);
+
+/* ---------- crear regla ---------- */
+let R;
+function newRule(){const isRec=S.scope==="rec";R={lvl:isRec?"box":"pkg",crit:isRec?[{t:"pais",op:"same"},{t:"canal",op:"same"}]:[{t:""}]};$("rName").value="";renderR()}
+let openMsel=-1;
+function mselNote(c){
+  const d=T[c.t];
+  if(R.lvl!=="box")return "";
+  if(d&&d.k==="num")return "Aplica si el 100 % de los paquetes entra en ese mínimo y máximo; si alguno queda fuera, la saca pasa automáticamente a Sorting.";
+  if(c.op!=="all")return "";
+  const vs=valsOf(c);
+  if(vs.length<2)return "";
+  return `Aplica si el 100 % de la caja es ${vs.join(" o ")} (sin mezcla entre ellos).`;
+}
+function mselLabel(vs){
+  if(!vs.length)return `<span class="msel__ph">Seleccionar valores</span>`;
+  return `<span class="msel__val">${esc(vs.join(", "))}</span>${vs.length>1?`<span class="msel__cnt">${vs.length}</span>`:""}`;
+}
+function renderMsel(i,d,c){
+  const vs=valsOf(c),isOpen=openMsel===i;
+  const opts=d.v.map(x=>`<label class="msel__opt"><input type="checkbox" data-mopt="${i}" value="${esc(x)}"${vs.includes(x)?" checked":""}><span>${esc(x)}</span></label>`).join("");
+  return `<div><label class="l">Valor</label><div class="msel${isOpen?" open":""}" data-msel="${i}">
+    <div class="msel__btn" role="button" tabindex="0" data-mtog="${i}" aria-expanded="${isOpen}">${mselLabel(vs)}</div>
+    <div class="msel__menu"${isOpen?"":" hidden"}>${opts}<div class="msel__foot"><span>${vs.length} seleccionado${vs.length===1?"":"s"}</span><button class="msel__clr" type="button" data-mclr="${i}">Limpiar</button></div></div>
+  </div></div>`;
+}
+function renderR(){
+  const isRec=R.lvl==="box";
+  $("rCrumbScope").textContent=isRec?"Recepción de sacas":"Sorting";
+  $("rCrumbBack").setAttribute("href",isRec?"#rec-reglas":"#sort-reglas");
+  $("rDisc").setAttribute("href",isRec?"#rec-reglas":"#sort-reglas");
+  $("rLvlBadge").textContent=isRec?"Recepción de sacas · Caja (CN35)":"Sorting · Paquete";
+  $("rLvlBadge").classList.toggle("scope-pill--sort",!isRec);
+  $("rHint").innerHTML=R.lvl==="box"
+   ?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Se evalúa sobre <b>todos los paquetes de la caja</b> al escanear el CN35 en Inbound (<b>País</b>, <b>Canal</b> y <b>Valor del paquete</b>). Si eliges varios países o canales, la caja debe ser <b>100 % de uno solo</b>; si algún paquete no cumple el mínimo/máximo de valor, pasa a Sorting.</span>'
+   :'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Se evalúa sobre <b>cada paquete</b>, como las reglas de hoy. Se usa en plantillas <b>Sorter</b> y <b>Classification</b>.</span>';
+  const types=Object.entries(T).filter(([k,d])=>R.lvl==="pkg"||d.box).map(([k,d])=>[k,d.l+(d.nuevo?" (nuevo)":"")]);
+  $("rCrits").innerHTML=R.crit.map((c,i)=>{const d=T[c.t];let mid="",last="";
+    if(!d){mid=`<div><label class="l">Condición</label><select class="sel" disabled><option>Seleccionar</option></select></div>`;last=`<div><label class="l">Valor</label><input class="inp" disabled placeholder="Seleccionar"></div>`}
+    else if(d.k==="num"){const l1=R.lvl==="box"?"Mínimo":"Desde",l2=R.lvl==="box"?"Máximo":"Hasta";mid=`<div class="unit"><label class="l" for="ra${i}">${l1}</label><input class="inp" id="ra${i}" data-k="a" inputmode="decimal" placeholder="0" value="${esc(c.a||"")}"><span>${d.u}</span></div>`;last=`<div class="unit"><label class="l" for="rb${i}">${l2}</label><input class="inp" id="rb${i}" data-k="b" inputmode="decimal" placeholder="0" value="${esc(c.b||"")}"><span>${d.u}</span></div>`}
+    else if(R.lvl==="box"){mid=`<div><label class="l" for="ro${i}">Condición</label><select class="sel" id="ro${i}" data-k="op">${opt(Object.entries(OPB),c.op)}</select></div>`;
+      last=c.op==="same"?`<div><label class="l" for="rv${i}">Valor</label><input class="inp" id="rv${i}" value="No aplica" disabled></div>`:renderMsel(i,d,c)}
+    else if(d.k==="cat"){mid=`<div><label class="l" for="ro${i}">Condición</label><select class="sel" id="ro${i}" data-k="op">${opt(Object.entries(OPP),c.op||"is")}</select></div>`;last=renderMsel(i,d,c)}
+    else{mid=`<div><label class="l" for="ro${i}">Condición</label><select class="sel" id="ro${i}" data-k="op">${opt(Object.entries(OPP),c.op||"is")}</select></div>`;last=`<div><label class="l" for="rv${i}">Valor</label><input class="inp" id="rv${i}" data-k="v" placeholder="Escribe el valor" value="${esc(c.v||"")}"></div>`}
+    const note=mselNote(c);
+    return `${i?'<div class="join">Y</div>':""}<div class="row" data-i="${i}"><span class="num">${i+1}</span><div class="rc rc--pk">
+      <div><label class="l" for="rt${i}">Tipo</label><select class="sel" id="rt${i}" data-k="t">${opt(types,c.t,"Seleccionar")}</select></div>${mid}${last}
+      <button class="trash" type="button" data-del="${i}" aria-label="Quitar criterio ${i+1}"${R.crit.length<2?" disabled":""}>${TRASH}</button>
+      <div class="msel__note" data-mnote="${i}"${note?"":" hidden"}>${esc(note)}</div></div></div>`}).join("");
+  const used=R.crit.map(c=>c.t);$("rAdd").disabled=R.lvl==="box"&&R.crit.length>=3;$("rAdd").style.opacity=$("rAdd").disabled?.4:1;
+  checkR();
+}
+const critOk=c=>{const d=T[c.t];if(!d)return false;if(c.op==="same")return true;if(d.k==="num")return !!(c.a||c.b);if(d.k==="cat")return valsOf(c).length>0;return !!c.v};
+function checkR(){const n=$("rName").value.trim(),ok=R.crit.some(critOk);$("rCreate").disabled=!(n&&ok);$("rWhy").textContent=!n?"Ponle nombre a la regla para crearla":!ok?"Completa al menos un criterio":""}
+function syncMsel(idx){
+  const wrap=document.querySelector(`[data-msel="${idx}"]`);if(!wrap)return;
+  const vs=valsOf(R.crit[idx]);
+  wrap.querySelector(".msel__btn").innerHTML=mselLabel(vs);
+  wrap.querySelectorAll("[data-mopt]").forEach(cb=>{cb.checked=vs.includes(cb.value)});
+  const cnt=wrap.querySelector(".msel__foot span");
+  if(cnt)cnt.textContent=`${vs.length} seleccionado${vs.length===1?"":"s"}`;
+  const noteEl=document.querySelector(`[data-mnote="${idx}"]`);
+  if(noteEl){const nt=mselNote(R.crit[idx]);noteEl.textContent=nt;noteEl.hidden=!nt;}
+  checkR();
+}
+$("rCrits").addEventListener("change",e=>{
+  if(e.target.matches("[data-mopt]")){const idx=+e.target.dataset.mopt,v=e.target.value,c=R.crit[idx],vs=valsOf(c).slice();const j=vs.indexOf(v);if(j>=0)vs.splice(j,1);else vs.push(v);c.vs=vs;delete c.v;syncMsel(idx);return}
+  const row=e.target.closest(".row");if(!row)return;const c=R.crit[+row.dataset.i],k=e.target.dataset.k;if(!k)return;c[k]=e.target.value;if(k==="t"){const d=T[c.t];Object.assign(c,d&&d.k==="num"?{op:"",v:"",vs:[],a:"",b:""}:R.lvl==="box"?{op:"same",v:"",vs:[]}:{op:"is",v:"",vs:[],a:"",b:""})}if(k==="op"){c.v="";c.vs=[]}openMsel=-1;renderR()
+});
+$("rCrits").addEventListener("input",e=>{const row=e.target.closest(".row");if(!row||e.target.tagName!=="INPUT"||e.target.type==="checkbox")return;R.crit[+row.dataset.i][e.target.dataset.k]=e.target.value;checkR()});
+$("rCrits").addEventListener("click",e=>{
+  const rm=e.target.closest("[data-mrm]");if(rm){e.stopPropagation();const idx=+rm.dataset.mrm,c=R.crit[idx];c.vs=valsOf(c).filter(x=>x!==rm.dataset.val);delete c.v;syncMsel(idx);return}
+  const tog=e.target.closest("[data-mtog]");if(tog){const idx=+tog.dataset.mtog;openMsel=openMsel===idx?-1:idx;renderR();return}
+  const clr=e.target.closest("[data-mclr]");if(clr){const idx=+clr.dataset.mclr,c=R.crit[idx];c.vs=[];delete c.v;syncMsel(idx);return}
+  const d=e.target.closest("[data-del]");if(d){openMsel=-1;R.crit.splice(+d.dataset.del,1);renderR()}
+});
+document.addEventListener("click",e=>{if(openMsel>=0&&document.body.contains(e.target)&&!e.target.closest("[data-msel]")){openMsel=-1;renderR()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&openMsel>=0){openMsel=-1;renderR()}});
+$("rAdd").addEventListener("click",()=>{R.crit.push({t:""});renderR();$("rt"+(R.crit.length-1)).focus()});
+$("rName").addEventListener("input",checkR);
+$("rCreate").addEventListener("click",()=>{const r={id:rid++,name:$("rName").value.trim(),lvl:R.lvl,crit:R.crit.filter(critOk).map(c=>({...c}))};S.rules.push(r);S.flashR=r.id;
+  toast(`Regla creada: <b>${esc(r.name)}</b>${r.lvl==="box"?' · <a href="#crear-plantilla" style="color:#a3e36b">Usarla en una plantilla</a>':""}`);window.__nav(R.lvl==="box"?"rec-reglas":"sort-reglas")});
+
+/* ---------- prueba de caja (compartida) ---------- */
+const PRE={1:[{n:120,p:"Chile",c:"Postal"},{n:45,p:"México",c:"Postal"}],2:[{n:90,p:"Chile",c:"Postal"},{n:30,p:"Chile",c:"Comercial"}],3:[{n:180,p:"México",c:"Comercial"}],4:[{n:150,p:"Chile",c:"Postal"},{n:3,p:"",c:"Postal"}]};
+function mkTest(px,onChange){
+  let pks=PRE[1].map(x=>({...x}));
+  const rows=$(px+"Pk");
+  const draw=()=>{rows.innerHTML=pks.map((r,i)=>`<tr data-i="${i}"><td class="n"><input class="inp" type="number" min="1" value="${r.n}" data-k="n" aria-label="Cantidad de paquetes"></td>
+    <td><select class="sel" data-k="p" aria-label="País">${opt([["","Sin dato"],...T.pais.v.map(x=>[x,x])],r.p)}</select></td>
+    <td><select class="sel" data-k="c" aria-label="Canal">${opt([["","Sin dato"],...T.canal.v.map(x=>[x,x])],r.c)}</select></td>
+    <td><button class="trash" type="button" data-pdel="${i}" aria-label="Quitar grupo"${pks.length<2?" disabled":""}>${TRASH}</button></td></tr>`).join("");onChange()};
+  rows.addEventListener("change",e=>{const tr=e.target.closest("tr");if(!tr)return;const k=e.target.dataset.k;pks[+tr.dataset.i][k]=k==="n"?Math.max(1,+e.target.value||1):e.target.value;onChange()});
+  rows.addEventListener("click",e=>{const d=e.target.closest("[data-pdel]");if(d){pks.splice(+d.dataset.pdel,1);draw()}});
+  $(px+"AddPk").addEventListener("click",()=>{pks.push({n:20,p:"Chile",c:"Postal"});draw()});
+  $(px+"Pre").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b){pks=PRE[b.dataset.p].map(x=>({...x}));draw()}});
+  return{get:()=>pks,draw};
+}
+function evalBox(crit,pks){
+  const key={pais:"p",canal:"c"};
+  for(const c of crit){if(!key[c.t]||!critOk(c))continue;
+    const vals=pks.map(r=>r[key[c.t]]);
+    if(vals.some(v=>!v))return{ok:false,why:`A ${pks.filter(r=>!r[key[c.t]]).reduce((a,r)=>a+r.n,0)} paquetes les falta ${T[c.t].l.toLowerCase()}`};
+    const u=[...new Set(vals)];
+    if(c.op==="same"&&u.length>1)return{ok:false,why:`${c.t==="pais"?"Varios países":"Varios canales"}: ${u.join(", ")}`};
+    const vs=valsOf(c);
+    if(c.op==="all"){
+      if(u.length>1)return{ok:false,why:`${c.t==="pais"?"Varios países":"Varios canales"}: ${u.join(", ")}`};
+      if(!vs.includes(u[0]))return{ok:false,why:`${u[0]} no está en (${vs.join(" o ")})`};
+    }
+    if(c.op==="none"&&u.some(v=>vs.includes(v)))return{ok:false,why:`Hay paquetes ${vs.join(", ")}`};
+  }
+  return{ok:true,why:`100 % ${pks[0].p} · ${pks[0].c}`};
+}
+function verdict(el,v,pks,extra){const tot=pks.reduce((a,r)=>a+r.n,0);
+  if(!v){el.className="verdict verdict--x";el.innerHTML="<b>Sin reglas</b><span>Agrega una regla de caja para probar.</span>";return}
+  el.className="verdict "+(v.ok?"verdict--d":"verdict--s");
+  el.innerHTML=`<b>${v.ok?"Continuar a despacho":"Requiere sorting"}</b><span>${esc(v.why)}</span><small>${tot} paquetes · ${v.ok?"CN35 se mantiene":"CN35 desasociado"}${extra?` · ${esc(extra)}`:""}</small>`}
+
+/* ---------- plantillas ---------- */
+function renderTpls(){
+  const q=($("tplSearch")?.value||"").trim().toLowerCase(),isRec=S.scope==="rec";
+  setScopeBadge($("tplScopeBadge"),isRec);
+  $("tplTypeBar").hidden=isRec;
+  const scoped=S.tpls.filter(t=>isRec?t.type==="rec":t.type!=="rec");
+  if(!isRec){
+    $("tfAll").textContent=scoped.length;
+    $("tfSort").textContent=scoped.filter(t=>t.type==="sorter").length;
+    $("tfClass").textContent=scoped.filter(t=>t.type==="class").length;
+    document.querySelectorAll("#tplTypeFilter button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tf===S.tf)));
+  }
+  document.querySelectorAll("#tplStateFilter button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ts===S.ts)));
+  const list=scoped.filter(t=>(isRec||S.tf==="all"||t.type===S.tf)&&(S.ts==="all"||(t.st||"Activo")===S.ts)&&(!q||t.name.toLowerCase().includes(q)));
+  const stCls=s=>s==="Borrador"?"st-pill--bor":s==="Desactivado"?"st-pill--des":"st-pill--act";
+  $("tplRows").innerHTML=list.length?list.map(t=>{
+    const st=t.st||"Activo",rc=t.rows.length;
+    const mid=t.type==="rec"?"CN35 · Despacho / Sorting":`${t.chutes||16} chutes asignados`;
+    return `<div class="tpl-row${t.id===S.flashT?" is-new":""}${st==="Desactivado"?" is-muted":""}">
+      <div>
+        <div class="tpl-row__top"><span class="tpl-row__nm">${esc(t.name)}</span><span class="tpl-row__more" aria-hidden="true">···</span></div>
+        <div class="tpl-row__sub"><span>${rc} ${rc===1?"regla":"reglas"}</span><span class="tpl-row__sep">|</span><span>${mid}</span><span class="st-pill ${stCls(st)}">${esc(st)}</span></div>
+      </div>
+      <div class="tpl-row__r"><span class="ord-mode ord-mode--${t.type}">${TT[t.type]}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--muted)"><path d="m9 18 6-6-6-6"/></svg></div>
+    </div>`;
+  }).join(""):`<div class="empty">No hay plantillas que coincidan.</div>`;
+}
+$("tplTypeFilter").addEventListener("click",e=>{const b=e.target.closest("[data-tf]");if(!b)return;S.tf=b.dataset.tf;renderTpls()});
+$("tplStateFilter").addEventListener("click",e=>{const b=e.target.closest("[data-ts]");if(!b)return;S.ts=S.ts===b.dataset.ts?"all":b.dataset.ts;renderTpls()});
+$("tplSearch").addEventListener("input",renderTpls);
+let P;
+function newTpl(){P={type:S.scope==="rec"?"rec":"sorter",rows:[{r:""}]};$("tName").value="";renderP()}
+function renderP(){
+  const isRec=P.type==="rec";
+  $("tCrumbScope").textContent=isRec?"Recepción de sacas":"Sorting";
+  $("tCrumbBack").setAttribute("href",isRec?"#rec-plantillas":"#sort-plantillas");
+  $("tDisc").setAttribute("href",isRec?"#rec-plantillas":"#sort-plantillas");
+  $("tTypeBadge").hidden=!isRec;
+  $("tType").hidden=isRec;
+  document.querySelectorAll("#tType button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===P.type));
+  const lvl=P.type==="rec"?"box":"pkg",avail=S.rules.filter(r=>r.lvl===lvl);
+  $("tHint").innerHTML=P.type==="rec"
+   ?`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Solo aparecen reglas que <b>evalúan caja (CN35)</b>. Se revisan en orden: la primera que se cumple decide el cartel. ¿No está la que necesitas? <a class="inline-link" href="#crear-regla">Crear regla de caja</a></span>`
+   :`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Solo aparecen reglas que <b>evalúan paquete</b>. ¿No está la que necesitas? <a class="inline-link" href="#crear-regla">Crear regla</a></span>`;
+  const ro=avail.map(r=>[r.id,r.name]);
+  $("tRows").innerHTML=P.rows.map((x,i)=>`<div class="row" data-i="${i}" style="${i?"margin-top:10px":""}"><span class="num">${i+1}</span>
+    ${P.type==="rec"
+      ?`<div class="rc rc--rec"><div><label class="l" for="tr${i}">Regla</label><select class="sel" id="tr${i}" data-k="r">${opt(ro,x.r,"Seleccionar")}</select><div class="crit-sum">${(()=>{const rr=S.rules.find(r=>r.id===+x.r);return rr?rr.crit.map(c=>"<b>"+esc(sumCrit(c))+"</b>").join(" y "):"Elige una regla de caja"})()}</div></div>
+         <span class="ar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+         <div><label class="l">Si se cumple</label><span class="rp rp--d"><i></i>Despacho</span><div class="crit-sum">Continuar a despacho · CN35 se mantiene</div></div>
+         <button class="trash" type="button" data-del="${i}" aria-label="Quitar regla ${i+1}"${P.rows.length<2?" disabled":""}>${TRASH}</button></div>`
+      :`<div class="rc rc--rule"><div><label class="l" for="tr${i}">Regla</label><select class="sel" id="tr${i}" data-k="r">${opt(ro,x.r,"Seleccionar")}</select></div>
+         <div><label class="l" for="tc${i}">Capacidad Max <span class="q" title="Paquetes máximos por salida">?</span></label><input class="inp" id="tc${i}" data-k="cap" placeholder="0" inputmode="numeric" value="${esc(x.cap||"")}"></div><div></div>
+         <button class="trash" type="button" data-del="${i}" aria-label="Quitar regla ${i+1}"${P.rows.length<2?" disabled":""}>${TRASH}</button>
+         <label class="sw full"><input type="checkbox" data-k="ruta"${x.ruta?" checked":""}> Activar cambio de ruta <span class="q" title="Permite cambiar la salida si la ruta está llena">?</span></label></div>`}
+    <span class="grip">${GRIP}</span></div>`).join("");
+  $("tFixed").innerHTML=P.type==="rec"?`<div class="split">Si ninguna se cumple</div><div class="fixed"><span class="num" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><div class="rc"><div><b>Cualquier otra caja</b><span class="lock">Resultado por defecto · no se puede quitar</span></div><span class="ar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div><span class="rp rp--s"><i></i>Sorting</span><div class="crit-sum">CN35 desasociado</div></div><span></span></div><span></span></div>`:"";
+  checkP();
+}
+function checkP(){const n=$("tName").value.trim(),ok=P.rows.some(x=>x.r);$("tCreate").disabled=!(n&&ok);$("tWhy").textContent=!n?"Ponle nombre a la plantilla para crearla":!ok?"Elige al menos una regla":""}
+$("tType").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b||b.dataset.m===P.type)return;P.type=b.dataset.m;P.rows=[{r:""}];renderP()});
+$("tRows").addEventListener("change",e=>{const row=e.target.closest(".row");if(!row)return;const x=P.rows[+row.dataset.i],k=e.target.dataset.k;x[k]=e.target.type==="checkbox"?e.target.checked:e.target.value;if(k==="r")renderP();else checkP()});
+$("tRows").addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(d){P.rows.splice(+d.dataset.del,1);renderP()}});
+$("tAdd").addEventListener("click",()=>{P.rows.push({r:""});renderP()});
+$("tName").addEventListener("input",checkP);
+$("tCreate").addEventListener("click",()=>{const t={id:tid++,name:$("tName").value.trim(),type:P.type,st:"Activo",chutes:P.type==="rec"?0:16,rows:P.rows.filter(x=>x.r).map(x=>({...x}))};S.tpls.unshift(t);S.flashT=t.id;S.tf="all";
+  toast(`Plantilla creada: <b>${esc(t.name)}</b>${t.type==="rec"?` · <a href="${FF}" target="_blank" rel="noopener" style="color:#a3e36b">Probar en Inbound ↗</a>`:""}`);window.__nav(t.type==="rec"?"rec-plantillas":"sort-plantillas")});
+
+/* ---------- sidebar colapsable ---------- */
+const appEl=document.querySelector(".app"),sideToggle=$("sideToggle");
+if(sideToggle&&appEl){
+  sideToggle.addEventListener("click",()=>{
+    const col=appEl.classList.toggle("is-collapsed");
+    sideToggle.setAttribute("aria-expanded",String(!col));
+    sideToggle.setAttribute("aria-label",col?"Expandir menú":"Contraer menú");
+    sideToggle.title=col?"Expandir menú":"Contraer menú";
+  });
+}
+
+/* ---------- órdenes y crear orden ---------- */
+let ordSeq=92882224,O;
+const AWB_ITEMS=[
+  {id:"106-3147424",lbl:"106-3147424 · Shein",sacas:12,desp:9,sort:3},
+  {id:"160-94087512",lbl:"160-94087512 · Shein",sacas:8,desp:5,sort:3},
+  {id:"784-30561127",lbl:"784-30561127 · AliExpress",sacas:6,desp:1,sort:5}
+];
+const BAG_ITEMS=[
+  {id:"WBAWBCL29004",lbl:"WBAWBCL29004 · Chile",sacas:1,desp:1,sort:0},
+  {id:"WBAWBMX40101",lbl:"WBAWBMX40101 · Mixta",sacas:1,desp:0,sort:1},
+  {id:"WBAWBCO18281",lbl:"WBAWBCO18281 · Colombia",sacas:1,desp:1,sort:0}
+];
+function renderOrders(){
+  const q=($("ordSearch")?.value||"").trim().toLowerCase(),isRec=S.scope==="rec";
+  setScopeBadge($("ordScopeBadge"),isRec);
+  $("okSacLbl").textContent=isRec?"Sacas recibidas":"Sacas / Contenedores";
+  const scoped=S.orders.filter(o=>isRec?o.mode==="rec":o.mode!=="rec");
+  const list=scoped.filter(o=>(S.of==="all"||o.st===S.of)&&(!q||o.code.toLowerCase().includes(q)||o.tpl.toLowerCase().includes(q)));
+  $("okAct").textContent=scoped.filter(o=>o.st==="En proceso").length;
+  $("okSac").textContent=scoped.reduce((s,o)=>s+(o.sacas||0),0);
+  $("okPak").textContent=scoped.reduce((s,o)=>s+(o.paks||0),0).toLocaleString("en-US");
+  $("okFin").textContent=scoped.filter(o=>o.st==="Finalizado").length;
+  document.querySelectorAll("#ordFilter button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.of===S.of)));
+  $("ordRows").innerHTML=list.length?list.map(o=>{
+    const active=o.st==="En proceso";
+    const right=active
+      ?`<select class="ord-st-sel" data-ost="${esc(o.code)}" aria-label="Estado de ${esc(o.code)}"><option value="En proceso" selected>En proceso</option><option value="Finalizado">Finalizado</option><option value="Cancelado">Cancelado</option></select>`
+      :`<span class="ord-st-txt">${esc(o.st)} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></span>`;
+    return `<div class="ord-row${active?" ord-row--active":""}">
+      <div>
+        <div class="ord-row__top">
+          <span class="ord-row__code">${esc(o.code)}</span>
+          <span class="ord-mode ord-mode--${o.mode}">${TT[o.mode]}</span>
+          <span class="ord-row__stat">${o.sacas} sacas · ${(o.paks||0).toLocaleString("en-US")} paq.</span>
+        </div>
+        <div class="ord-row__sub"><span>${esc(o.at)}</span><span>Warehouse: ${esc(o.wh)}</span><span>Plantilla: ${esc(o.tpl)}</span></div>
+      </div>
+      <div class="ord-row__r">${right}</div>
+    </div>`;
+  }).join(""):`<div class="empty">No hay órdenes que coincidan.</div>`;
+}
+$("ordFilter").addEventListener("click",e=>{const b=e.target.closest("[data-of]");if(!b)return;S.of=S.of===b.dataset.of?"all":b.dataset.of;renderOrders()});
+$("ordSearch").addEventListener("input",renderOrders);
+$("ordRows").addEventListener("change",e=>{const s=e.target.closest("[data-ost]");if(!s)return;const o=S.orders.find(x=>x.code===s.dataset.ost);if(o){o.st=s.value;renderOrders()}});
+function newOrder(){
+  const mode=S.scope==="rec"?"rec":"sorter",tpls=S.tpls.filter(t=>t.type===mode);
+  O={code:`ORD${ordSeq}`,mode,tpl:tpls[0]?String(tpls[0].id):"",from:"all",src:"awb",picks:["106-3147424"]};
+  $("oTitle").textContent=`Orden #${O.code}`;
+  $("oSearch").value="";
+  renderO();
+}
+function renderO(){
+  const isRec=O.mode==="rec";
+  $("oCrumbScope").textContent=isRec?"Recepción de sacas":"Sorting";
+  $("oCrumbBack").setAttribute("href",isRec?"#rec-ordenes":"#sort-ordenes");
+  $("oModeBadge").hidden=!isRec;
+  $("oMode").hidden=isRec;
+  document.querySelectorAll('#oMode input[name="omode"]').forEach(r=>{r.checked=r.value===O.mode});
+  $("oContRow").hidden=isRec;
+  $("oFromRow").hidden=isRec;
+  $("oSrcRow").hidden=isRec;
+  const tpls=S.tpls.filter(t=>t.type===O.mode);
+  if(!tpls.some(t=>String(t.id)===O.tpl))O.tpl=tpls[0]?String(tpls[0].id):"";
+  $("oTpl").innerHTML=tpls.length?opt(tpls.map(t=>[t.id,t.name]),O.tpl):'<option value="" disabled selected>Sin plantillas para este modo</option>';
+  const pool=(O.src==="bag"?BAG_ITEMS:AWB_ITEMS),chosen=pool.filter(x=>O.picks.includes(x.id));
+  if(!isRec){
+    const srcs=[["awb","Guía aérea / bag"],["cont","Contenedor"]];
+    if(!srcs.some(([k])=>k===O.src))O.src=srcs[0][0];
+    $("oSrcSeg").innerHTML=srcs.map(([k,l])=>`<button type="button" data-osrc="${k}" aria-pressed="${O.src===k}">${l}</button>`).join("");
+    $("oInpLbl").textContent=O.src==="awb"?"Guía aérea":"Contenedor";
+    const q=$("oSearch").value.trim().toLowerCase();
+    const vis=pool.filter(x=>!q||x.lbl.toLowerCase().includes(q));
+    $("oPicks").innerHTML=vis.map(x=>`<button class="awb-chip" type="button" data-opick="${x.id}" aria-pressed="${O.picks.includes(x.id)}">${esc(x.lbl)}</button>`).join("");
+  }
+  const tplObj=S.tpls.find(t=>String(t.id)===O.tpl);
+  const CHEV='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  const ICO_GLOBE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
+  const ICO_TAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7"/></svg>';
+  const ICO_USD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M16 7.5a3.5 3.5 0 0 0-3.5-2.5h-1a3 3 0 0 0 0 6h1a3 3 0 0 1 0 6h-1.5a3.5 3.5 0 0 1-3.5-2.5"/></svg>';
+  const critHtml=c=>{
+    const d=T[c.t];if(!d)return "";
+    const ic=c.t==="pais"?ICO_GLOBE:d.k==="num"?ICO_USD:ICO_TAG;
+    let pills=[];
+    if(c.op==="same")pills=["Igual en toda la caja"];
+    else if(d.k==="num")pills=[`${c.a||0} a ${c.b||"∞"} ${d.u}`];
+    else{const vs=valsOf(c);pills=vs.length?vs:["—"];if(c.op==="none")pills=pills.map(v=>`No: ${v}`);}
+    return `<div class="prev-crit">${ic}<span class="prev-crit__k">${esc(d.l)}:</span>${pills.map(p=>`<span class="prev-pill">${esc(p)}</span>`).join("")}</div>`;
+  };
+  if(isRec){
+    const rulesHtml=tplObj?tplObj.rows.map((row,idx)=>{const rr=S.rules.find(r=>r.id===+row.r);return `<details class="prev-acc" open><summary><span class="prev-acc__l">${CHEV}<span>${esc(rr?rr.name:`Regla ${idx+1}`)}</span></span><span class="prev-acc__r">Despacho</span></summary><div class="prev-acc__b">${rr?rr.crit.map(critHtml).join(""):""}</div></details>`}).join(""):"";
+    $("oPreview").innerHTML=`
+      <div class="prev-list">${rulesHtml}
+        <details class="prev-acc"><summary><span class="prev-acc__l">${CHEV}<span>Cualquier otra caja</span></span><span class="prev-acc__r">Sorting</span></summary><div class="prev-acc__b"><div class="prev-crit">${ICO_TAG}<span class="prev-crit__k">Acción:</span><span class="prev-pill">Pasa a Sorting</span><span class="prev-pill">CN35 desasociado</span></div></div></details>
+      </div>`;
+  }else{
+    const chutes=Array.from({length:36},(_,i)=>`<span class="chute${i<33?" on":""}">${i+1}</span>`).join("");
+    $("oPreview").innerHTML=`
+      <div class="chutes">${chutes}</div>
+      <div class="prev-list">
+        <details class="prev-acc"><summary><span class="prev-acc__l">${CHEV}<span>Regla 1</span></span><span class="prev-acc__r">2 chutes</span></summary><div class="prev-acc__b">Pesos y medidas máximos · capacidad 200</div></details>
+        <details class="prev-acc"><summary><span class="prev-acc__l">${CHEV}<span>Regla 2</span></span><span class="prev-acc__r">4 chutes</span></summary><div class="prev-acc__b">Prioridad Chile · capacidad 150</div></details>
+        <details class="prev-acc"><summary><span class="prev-acc__l">${CHEV}<span>Regla 3</span></span><span class="prev-acc__r">1 chute</span></summary><div class="prev-acc__b">Resto de destinos</div></details>
+      </div>`;
+  }
+  $("oCreate").disabled=!(O.tpl&&(isRec||chosen.length));
+}
+$("oMode").addEventListener("change",e=>{if(e.target.name==="omode"){O.mode=e.target.value;O.picks=[];renderO()}});
+$("oTpl").addEventListener("change",e=>{O.tpl=e.target.value;renderO()});
+$("oFrom").addEventListener("change",e=>{O.from=e.target.value;renderO()});
+$("oSrcSeg").addEventListener("click",e=>{const b=e.target.closest("[data-osrc]");if(!b)return;O.src=b.dataset.osrc;O.picks=[];renderO()});
+$("oSearch").addEventListener("input",renderO);
+$("oPicks").addEventListener("click",e=>{const b=e.target.closest("[data-opick]");if(!b)return;const id=b.dataset.opick,i=O.picks.indexOf(id);if(i>=0)O.picks.splice(i,1);else O.picks.push(id);renderO()});
+$("oCreate").addEventListener("click",()=>{
+  const pool=(O.src==="bag"?BAG_ITEMS:AWB_ITEMS).filter(x=>O.picks.includes(x.id));
+  const tplObj=S.tpls.find(t=>String(t.id)===O.tpl);
+  const sacas=pool.reduce((s,x)=>s+x.sacas,0),paks=O.mode==="rec"?0:sacas*85;
+  S.orders.unshift({code:O.code,mode:O.mode,tpl:tplObj?tplObj.name:"—",sacas,paks,at:"14 Dec 2026 09:12",wh:"HUB_MIAMI",st:"En proceso"});
+  S.flashO=O.code;ordSeq++;
+  toast(`Orden creada: <b>${esc(O.code)}</b>${O.mode==="rec"?` · <a href="${FF}" target="_blank" rel="noopener" style="color:#a3e36b">Abrir en Inbound ↗</a>`:""}`);
+  window.__nav(O.mode==="rec"?"rec-ordenes":"sort-ordenes");
+});
+
+/* ---------- rutas ---------- */
+const VIEWS=["reglas","crear-regla","plantillas","crear-plantilla","ordenes","crear-orden"];
+$("recToggle").addEventListener("click",()=>{
+  if(S.scope!=="rec"){window.__nav("rec-reglas");return}
+  const open=$("recToggle").getAttribute("aria-expanded")==="true";
+  $("recToggle").setAttribute("aria-expanded",String(!open));
+  $("recSub").hidden=open;
+});
+function route(){
+  let h=window.__view||(location.hash||"#rec-reglas").slice(1);
+  if(h.startsWith("rec-")||h.startsWith("sort-")){
+    const [sc,base]=h.split("-");
+    S.scope=sc;h=base;
+  }
+  const v=VIEWS.includes(h)?h:"reglas";
+  VIEWS.forEach(x=>$("v-"+x).hidden=x!==v);
+  const sec=v.includes("plantilla")?"plantillas":v.includes("regla")?"reglas":v.includes("orden")?"ordenes":v;
+  const navKey=`${S.scope}-${sec}`;
+  $("recToggle").classList.toggle("is-sec",S.scope==="rec");
+  if(S.scope==="rec"){$("recToggle").setAttribute("aria-expanded","true");$("recSub").hidden=false}
+  document.querySelectorAll("[data-nav]").forEach(a=>a.dataset.nav===navKey?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  if(v==="reglas")renderRules();if(v==="plantillas")renderTpls();if(v==="crear-regla")newRule();if(v==="crear-plantilla")newTpl();if(v==="ordenes")renderOrders();if(v==="crear-orden")newOrder();
+  window.scrollTo(0,0)}
+window.addEventListener("hashchange",route);
+route();
+}
+</script>
+<script>
+window.__nav=function(v){window.__view=v;window.dispatchEvent(new Event("hashchange"))};
+document.addEventListener("click",function(e){
+ var fab=document.getElementById("protoFab"),ctrl=document.getElementById("protoCtrl");
+ if(fab&&ctrl){if(e.target.closest("#protoFab")){var on=ctrl.classList.toggle("is-open");fab.setAttribute("aria-expanded",String(on));return}if(!e.target.closest("#protoCtrl")){ctrl.classList.remove("is-open");fab.setAttribute("aria-expanded","false")}}
+ var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;var h=a.getAttribute("href");e.preventDefault();
+ if(h.indexOf("#go-")===0){try{parent.postMessage({proto:h.slice(4)},"*")}catch(_){}e.stopPropagation();return}
+ if(h.length>1)window.__nav(h.slice(1));},true);
+</script></body>
+</html>

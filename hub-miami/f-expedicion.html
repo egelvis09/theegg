@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Despacho de sacas (CN35)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--ma-color-brand-green:#568c13;--ma-color-brand-green-hover:#46730f;--ma-color-brand-green-soft:#e3f3d8;--ma-color-brand-orange:#ff8d0c;--ma-color-brand-orange-hover:#e07800;--ma-color-brand-orange-soft:#ffe7cc;--ma-color-neutral-ink:#0f1528;--ma-color-neutral-ink-2:#1e293b;--ma-color-neutral-slate:#475569;--ma-color-neutral-muted:#64748b;--ma-color-neutral-placeholder:#94a3b8;--ma-color-neutral-line:#cbd5e1;--ma-color-neutral-line-soft:#e2e8f0;--ma-color-neutral-surface-2:#f1f5f9;--ma-color-neutral-bg:#f5f8fb;--ma-color-neutral-surface:#ffffff;--ma-color-neutral-topbar:#424242;--ma-color-status-danger:#9a3412;--ma-color-status-danger-soft:#fbd5cf;--ma-color-status-info-soft:#e0efff;--ma-color-status-info-ink:#0060bb;--font-base:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--ma-color-neutral-bg);color:var(--ma-color-neutral-ink);font:13.5px/1.45 var(--font-base);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ma-color-brand-green);outline-offset:2px}
+/* Topbar */
+.ma-topbar{height:52px;background:var(--ma-color-neutral-topbar);color:#fff;padding:0 28px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.ma-topbar__right{justify-self:end;display:flex;align-items:center;gap:20px;font-weight:600;font-size:14px}
+.ma-ops-pill{width:282px;height:38px;border:none;border-radius:8px;background:#f1f1f1;color:#2b2b2b;box-shadow:0 2px 4px rgba(0,0,0,.25);display:flex;align-items:center;gap:10px;padding:0 10px;font-size:14px;font-weight:500;cursor:pointer}
+.ma-notif{position:relative;display:inline-flex}
+.ma-notif__dot{position:absolute;top:-6px;right:-7px;min-width:15px;height:15px;border-radius:8px;background:#ef4444;color:#fff;font-size:9px;font-weight:600;display:flex;align-items:center;justify-content:center}
+/* Page */
+.ma-page{max-width:1220px;margin:0 auto;padding:24px 32px 76px}
+.ma-page-title{display:flex;align-items:center;gap:12px;font-size:26px;font-weight:600;letter-spacing:-.3px;margin:0 0 18px}
+.ma-page-title__back{border:none;background:none;padding:6px;border-radius:8px;cursor:pointer;display:flex;color:var(--ma-color-neutral-ink-2);text-decoration:none}
+.ma-page-title__back:hover{background:#e8edf3}
+/* Stepper moderno 4 pasos (Scan & Dispatch) */
+.stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.step{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:10px;background:#fff;border:1px solid var(--ma-color-neutral-line-soft);color:var(--ma-color-neutral-slate);font-size:13.5px;font-weight:500;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}
+.step__n{width:26px;height:26px;border-radius:50%;background:var(--ma-color-neutral-surface-2);color:var(--ma-color-neutral-slate);font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.step.is-on{background:var(--ma-color-brand-green-soft);border-color:#add989;color:var(--ma-color-neutral-ink);font-weight:600}
+.step.is-on .step__n{background:var(--ma-color-brand-green);color:#fff}
+.step.is-done .step__n{background:#e3f3d8;color:#385d09}
+/* Cards & forms */
+.card{background:#fff;border:1px solid var(--ma-color-neutral-line-soft);border-radius:12px;padding:22px 24px;box-shadow:0 2px 6px rgba(15,21,40,.04)}
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start}
+.lbl{display:block;font-size:12.5px;font-weight:600;color:var(--ma-color-neutral-slate);margin-bottom:6px}
+.ma-select,.ma-inp{height:40px;width:100%;border:1px solid var(--ma-color-neutral-line);border-radius:8px;padding:0 12px;font-size:14px;color:var(--ma-color-neutral-ink);background:#fff}
+.ma-select{padding-right:34px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none;-webkit-appearance:none;cursor:pointer}
+.ma-btn{height:40px;padding:0 18px;border:1px solid transparent;border-radius:8px;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;white-space:nowrap}
+.ma-btn--primary{background:var(--ma-color-brand-green);color:#fff}
+.ma-btn--primary:hover{background:var(--ma-color-brand-green-hover)}
+.ma-btn--primary:disabled{background:var(--ma-color-neutral-line-soft);color:var(--ma-color-neutral-placeholder);cursor:not-allowed}
+.ma-btn--scan{background:var(--ma-color-brand-orange);color:#fff}
+.ma-btn--scan:hover{background:var(--ma-color-brand-orange-hover)}
+.ma-btn--secondary{background:#fff;border-color:var(--ma-color-neutral-line);color:var(--ma-color-neutral-ink-2)}
+.ma-btn--secondary:hover{background:#f8fafc}
+.ma-btn--danger{background:var(--ma-color-status-danger-soft);color:var(--ma-color-status-danger);height:32px;padding:0 11px;font-size:12.5px}
+/* Agreements / Dispatches */
+.ag-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.ag-card{border:1px solid var(--ma-color-neutral-line-soft);border-radius:10px;padding:14px;background:#fff;cursor:pointer;transition:border-color .15s,box-shadow .15s;text-align:left}
+.ag-card:hover{border-color:var(--ma-color-neutral-line)}
+.ag-card.is-on{border-color:var(--ma-color-brand-green);box-shadow:0 0 0 2px rgba(86,140,19,.16);background:#fbfef9}
+.ag-card__top{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:13.5px;margin-bottom:6px}
+.ag-card__sub{font-size:12.5px;color:var(--ma-color-neutral-slate)}
+.ag-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;background:var(--ma-color-neutral-surface-2);font-size:11.5px;font-weight:600;color:var(--ma-color-neutral-ink-2)}
+.disp-box{border:1px solid var(--ma-color-neutral-line-soft);border-radius:10px;padding:16px;background:var(--ma-color-neutral-bg)}
+.disp-box h3{margin:0 0 10px;font-size:15px;font-weight:700}
+/* Scan banner (Paso 2) */
+.scan-box{background:var(--ma-color-brand-green-soft);border-radius:12px;padding:18px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;margin-bottom:14px}
+.scan-box.is-warn{background:var(--ma-color-brand-orange-soft)}
+.scan-box__t{font-size:15.5px;font-weight:600;margin:0 0 10px}
+.scan-box__row{display:flex;gap:10px;align-items:center}
+.ma-field{flex:1;height:42px;border:1px solid var(--ma-color-neutral-line);border-radius:8px;background:#fff;display:flex;align-items:center;gap:10px;padding:0 12px}
+.ma-field input{flex:1;min-width:0;border:none;outline:none;background:none;font-size:14px}
+.alert-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-radius:8px;font-size:13px;margin-bottom:14px;border:1px solid}
+.alert-bar[hidden]{display:none}
+.alert-bar--warn{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
+.alert-bar--err{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.alert-bar--ok{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+.alert-bar button{border:0;background:none;cursor:pointer;font-weight:700;color:inherit}
+/* Tabla y KPIs */
+.sheet-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.kpis{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ma-kpi{display:inline-flex;align-items:baseline;gap:6px;border:1px solid var(--ma-color-neutral-line-soft);border-radius:8px;padding:8px 14px;font-size:13px;color:var(--ma-color-neutral-slate);background:#fff}
+.ma-kpi b{font-size:15px;font-weight:700;color:var(--ma-color-neutral-ink);font-variant-numeric:tabular-nums}
+.ma-table{width:100%;border-collapse:separate;border-spacing:0}
+.ma-table th{background:var(--ma-color-neutral-surface-2);text-align:left;font-weight:600;font-size:12px;color:var(--ma-color-neutral-ink-2);padding:10px 12px;white-space:nowrap}
+.ma-table th:first-child{border-radius:6px 0 0 6px}
+.ma-table th:last-child{border-radius:0 6px 6px 0}
+.ma-table td{height:52px;padding:0 12px;border-bottom:1px solid var(--ma-color-neutral-line-soft);font-size:13.5px;vertical-align:middle}
+.code-tag{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:6px;background:var(--ma-color-neutral-surface-2);font-weight:600;font-size:13px}
+.chip-b{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:var(--ma-color-status-info-soft);color:var(--ma-color-status-info-ink);font-size:12px;font-weight:600}
+.chip-g{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:var(--ma-color-brand-green-soft);color:#2f5208;font-size:12px;font-weight:600}
+.foot-acts{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--ma-color-neutral-line-soft)}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;font-size:13.5px}
+.kv span{color:var(--ma-color-neutral-slate)}
+.kv b{color:var(--ma-color-neutral-ink)}
+/* Controlador flotante estándar */
+.pfoot{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.pfoot__fab{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(30,41,59,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font:600 13px/1 var(--font-base);cursor:pointer;box-shadow:0 8px 24px rgba(15,21,40,.22)}
+.pfoot.is-open .pfoot__fab svg.chev{transform:rotate(180deg)}
+.pfoot__in{display:none;flex-direction:column;align-items:stretch;gap:12px;width:min(400px,calc(100vw - 32px));padding:14px;border-radius:14px;background:rgba(30,41,59,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);color:#fff;box-shadow:0 16px 40px rgba(15,21,40,.3)}
+.pfoot.is-open .pfoot__in{display:flex}
+.pfoot__k{font-size:11px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;color:#cbd5e1}
+.pfoot__nav,.pfoot .grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pcta{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+.pcta--on{background:#76bd1d;color:#0f1528}
+.pcta--go{background:#fff;color:#0f1528}
+.pchip{height:28px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font-size:12px;font-weight:500;cursor:pointer}
+.pchip:hover{background:rgba(255,255,255,.18)}
+@media (max-width:900px){.stepper{grid-template-columns:repeat(2,1fr)}.grid2,.ag-grid{grid-template-columns:1fr}.scan-box{grid-template-columns:1fr}.scan-box__ill{display:none}}
+</style>
+</head>
+<body>
+<header class="ma-topbar">
+  <div style="display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px">
+    <span>MailAmericas</span>
+    <svg width="16" height="18" viewBox="0 0 18 19" aria-hidden="true"><path d="M3 4h10.5v13" fill="none" stroke="#8cc63f" stroke-width="2.4"/><path d="M7 1h9.5v13" fill="none" stroke="#fff" stroke-width="2.4"/></svg>
+  </div>
+  <button class="ma-ops-pill" type="button">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    <span>Scan &amp; Dispatch · HUB_MIAMI</span>
+  </button>
+  <div class="ma-topbar__right">
+    <span class="ma-notif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="ma-notif__dot">2</span></span>
+    <span>Warehouse</span>
+  </div>
+</header>
+
+<main class="ma-page">
+  <h1 class="ma-page-title">
+    <a class="ma-page-title__back" href="#go-fulfillment" title="Volver a Inbound"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></a>
+    <span>Despacho de sacas (CN35)</span>
+  </h1>
+
+  <div class="stepper" role="tablist" aria-label="Pasos de despacho">
+    <button class="step is-on" type="button" data-st="1"><span class="step__n">1</span><span>Seleccionar despacho</span></button>
+    <button class="step" type="button" data-st="2"><span class="step__n">2</span><span>Cargar sacas (CN35)</span></button>
+    <button class="step" type="button" data-st="3"><span class="step__n">3</span><span>Verificar despacho</span></button>
+    <button class="step" type="button" data-st="4"><span class="step__n">4</span><span>Imprimir documentos</span></button>
+  </div>
+
+  <!-- PASO 1: SELECCIONAR DESPACHO -->
+  <section class="card" id="p1">
+    <div class="grid2">
+      <div>
+        <label class="lbl" for="countrySel">País destino / Ruta</label>
+        <select class="ma-select" id="countrySel">
+          <option value="multi">Multipaís (Pallet consolidado Latam)</option>
+          <option value="Mexico">México</option>
+          <option value="Chile">Chile</option>
+          <option value="Colombia">Colombia</option>
+        </select>
+        <div class="lbl" style="margin-top:16px">Acuerdos / Rutas disponibles</div>
+        <div class="ag-grid" id="agList"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="disp-box">
+          <h3>Despacho disponible</h3>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+            <strong style="font-size:16px" id="dispNum">#42/2026</strong>
+            <span class="chip-g">Abierto · Sacas directas CN35</span>
+          </div>
+          <label class="lbl" for="awbInp">AWB / Guía aérea</label>
+          <input class="ma-inp" id="awbInp" value="160-94087512" placeholder="XXX-XXXXXXXX">
+          <div style="display:flex;gap:10px;margin-top:14px">
+            <button class="ma-btn ma-btn--primary" type="button" id="goStep2" style="width:100%">Abrir y cargar sacas →</button>
+          </div>
+        </div>
+        <div style="font-size:12.5px;color:var(--ma-color-neutral-slate);padding:10px 14px;border-radius:8px;background:var(--ma-color-neutral-surface-2)">
+          Las sacas <b>CN35 directas</b> ya vienen cerradas desde origen y clasificadas en Inbound. Aquí solo se escanean las sacas (o el pallet) para asociarlas al despacho y emitir <b>TD-1</b>. Las sacas enviadas a <b>Sorting</b> no ingresan en este flujo.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PASO 2: CARGAR SACAS CN35 -->
+  <section id="p2" hidden>
+    <form class="scan-box" id="scanForm" autocomplete="off">
+      <div>
+        <div class="scan-box__t">Escanea o ingresa la saca cerrada (CN35) para cargar al despacho <span id="lblDisp">#42/2026</span></div>
+        <div class="scan-box__row">
+          <label class="ma-field" for="code">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="code" placeholder="Escanea código CN35 o Pallet…" autofocus>
+          </label>
+          <button class="ma-btn ma-btn--scan" type="submit">Agregar saca</button>
+        </div>
+      </div>
+      <svg class="scan-box__ill" width="84" height="72" viewBox="0 0 84 72" fill="none" aria-hidden="true">
+        <path d="M42 6 74 22v28L42 66 10 50V22L42 6Z" fill="#e5a96d" stroke="#b9773b" stroke-width="1.5"/>
+        <path d="M42 6 74 22 42 38 10 22 42 6Z" fill="#f3c692"/>
+        <path d="M42 38v28L74 50V22L42 38Z" fill="#d38e4d"/>
+      </svg>
+    </form>
+
+    <div class="alert-bar" id="alertBar" hidden>
+      <span id="alertTxt"></span>
+      <button type="button" id="alertClose" aria-label="Cerrar alerta">✕</button>
+    </div>
+
+    <div class="card">
+      <div class="sheet-bar">
+        <div class="kpis">
+          <div class="ma-kpi">Sacas CN35 <b id="kBags">0</b></div>
+          <div class="ma-kpi">Total paquetes <b id="kPak">0</b></div>
+          <div class="ma-kpi">Peso total <b id="kKg">0.0 kg</b></div>
+          <div class="ma-kpi">Países <b id="kCountries">0</b></div>
+        </div>
+        <span class="chip-b" id="lblRoute">Multipaís · Pallet consolidado</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="ma-table">
+          <thead><tr><th>Saca CN35</th><th>País destino</th><th>Acuerdo / Canal</th><th>Paquetes</th><th>Peso (Kg)</th><th>Evento</th><th style="text-align:right">Acciones</th></tr></thead>
+          <tbody id="bagRows"></tbody>
+        </table>
+      </div>
+      <div class="foot-acts">
+        <button class="ma-btn ma-btn--secondary" type="button" id="back1">← Cambiar despacho</button>
+        <button class="ma-btn ma-btn--primary" type="button" id="goStep3">Verificar despacho →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PASO 3: VERIFICAR DESPACHO -->
+  <section class="card" id="p3" hidden>
+    <div class="alert-bar alert-bar--ok" style="margin-bottom:18px">
+      <span>Por favor verifica la información del despacho antes de confirmar y emitir el evento <b>TD-1 (Salida del Hub)</b>.</span>
+    </div>
+    <div class="grid2">
+      <div class="disp-box">
+        <h3>Detalles del despacho</h3>
+        <div class="kv">
+          <span>Despacho #:</span><b id="vDisp">#42/2026</b>
+          <span>Acuerdo / Ruta:</span><b id="vRoute">—</b>
+          <span>AWB:</span><b id="vAwb">—</b>
+          <span>Tipo:</span><b>Sacas directas CN35 (sin apertura)</b>
+        </div>
+      </div>
+      <div>
+        <div class="kpis" style="margin-bottom:14px">
+          <div class="ma-kpi">Total sacas <b id="vBags">0</b></div>
+          <div class="ma-kpi">Total paquetes <b id="vPak">0</b></div>
+          <div class="ma-kpi">Peso total <b id="vKg">0.0 kg</b></div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="ma-table">
+            <thead><tr><th>Saca CN35</th><th>País</th><th>Paquetes</th><th>Kg</th></tr></thead>
+            <tbody id="vRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="foot-acts">
+      <button class="ma-btn ma-btn--secondary" type="button" id="back2">← Volver a cargar sacas</button>
+      <button class="ma-btn ma-btn--primary" type="button" id="confirmBtn">Confirmar despacho (TD-1) →</button>
+    </div>
+  </section>
+
+  <!-- PASO 4: IMPRIMIR DOCUMENTOS -->
+  <section class="card" id="p4" hidden>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+      <div>
+        <span class="chip-g">TD-1 · Salida del Hub registrada</span>
+        <h2 style="margin:8px 0 4px;font-size:20px">Despacho <span id="dDisp">#42/2026</span> confirmado</h2>
+        <div style="color:var(--ma-color-neutral-slate)" id="dSub">—</div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="ma-btn ma-btn--secondary" type="button" onclick="window.print()">Imprimir CN38 / Manifiesto</button>
+        <button class="ma-btn ma-btn--primary" type="button" id="newDispBtn">+ Nuevo despacho</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="ma-table">
+        <thead><tr><th>Saca CN35</th><th>País destino</th><th>Paquetes</th><th>Peso (Kg)</th><th>Estado</th></tr></thead>
+        <tbody id="dRows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="pfoot" id="protoCtrl" role="region" aria-label="Controles del prototipo">
+  <div class="pfoot__in" id="protoPop">
+    <div class="pfoot__nav" role="navigation" aria-label="Prototipos">
+      <span class="pfoot__k" style="width:100%">Prototipos</span>
+      <a class="pcta pcta--go" href="#go-plano">Plano <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      <a class="pcta pcta--go" href="#go-fulfillment">Fulfillment · Inbound <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      <a class="pcta pcta--go" href="#go-pda">PDA <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      <span class="pcta pcta--on" aria-current="page">Despacho · CN35</span>
+      <a class="pcta pcta--go" href="#go-reglas">Reglas de sorting <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+    </div>
+    <div class="grp" id="samples">
+      <span class="pfoot__k" style="width:100%">Simular escaneo en Paso 2</span>
+      <button class="pchip" type="button" data-s="cl">Saca Chile (CN35)</button>
+      <button class="pchip" type="button" data-s="mx">Saca México (CN35)</button>
+      <button class="pchip" type="button" data-s="co">Saca Colombia (CN35)</button>
+      <button class="pchip" type="button" data-s="sort">Saca de Sorting (bloqueada)</button>
+      <button class="pchip" type="button" data-s="dup">Repetida</button>
+    </div>
+  </div>
+  <button class="pfoot__fab" type="button" id="protoFab" aria-expanded="false" aria-controls="protoPop">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8cc63f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    <span>Prototipos</span>
+    <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m18 15-6-6-6 6"/></svg>
+  </button>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let step=1,dispSeq=42,selAg="PLT-LATAM";
+const AGREEMENTS=[
+  {id:"PLT-LATAM",country:"multi",title:"Pallet consolidado · Latam",sub:"MIA → CL / MX / CO / PE",tags:["CN35 directo","Multipaís"]},
+  {id:"AWBAWB-MX",country:"Mexico",title:"AWBAWB > MXMEXD",sub:"MIA-MEX · Express (Volaris)",tags:["AWB","Postal"]},
+  {id:"AWBAWB-CL",country:"Chile",title:"AWBAWB > CLSCLA",sub:"MIA-SCL · Correos de Chile",tags:["AWB","Postal"]},
+  {id:"AWBAWB-CO",country:"Colombia",title:"AWBAWB > COBOGB",sub:"MIA-BOG · Servientrega",tags:["AWB","Comercial"]}
+];
+let bags=[
+  {code:"AWBAWBCL60042001010020",country:"Chile",ag:"Correos de Chile · Postal",paks:120,kg:18.4},
+  {code:"AWBAWBMXMEXDBUR60042001",country:"México",ag:"Estafeta · Postal",paks:95,kg:14.2}
+];
+function setStep(n){
+  step=n;
+  [1,2,3,4].forEach(i=>{$("p"+i).hidden=i!==n});
+  document.querySelectorAll(".step").forEach(b=>{
+    const s=+b.dataset.st;
+    b.classList.toggle("is-on",s===n);b.classList.toggle("is-done",s<n);
+  });
+  render();
+  if(n===2)setTimeout(()=>$("code").focus(),0);
+}
+function showAlert(type,msg){const bar=$("alertBar");bar.className="alert-bar alert-bar--"+type;bar.hidden=false;$("alertTxt").innerHTML=msg;$("scanForm").classList.toggle("is-warn",type!=="ok")}
+$("alertClose").addEventListener("click",()=>{$("alertBar").hidden=true;$("scanForm").classList.remove("is-warn")});
+
+function render(){
+  const c=$("countrySel").value;
+  const visAg=AGREEMENTS.filter(a=>c==="multi"||a.country===c||a.country==="multi");
+  if(!visAg.some(a=>a.id===selAg))selAg=visAg[0].id;
+  $("agList").innerHTML=visAg.map(a=>`<button class="ag-card${a.id===selAg?" is-on":""}" type="button" data-ag="${a.id}">
+    <div class="ag-card__top"><span>${esc(a.title)}</span><span>${a.id===selAg?"●":"○"}</span></div>
+    <div class="ag-card__sub">${esc(a.sub)}</div>
+    <div class="ag-tags">${a.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+  </button>`).join("");
+  const agObj=AGREEMENTS.find(a=>a.id===selAg)||AGREEMENTS[0];
+  const dispCode=`#${dispSeq}/2026`;
+  $("dispNum").textContent=dispCode;$("lblDisp").textContent=dispCode;$("lblRoute").textContent=agObj.title;
+  const totPak=bags.reduce((s,b)=>s+b.paks,0),totKg=bags.reduce((s,b)=>s+b.kg,0);
+  const countries=new Set(bags.map(b=>b.country));
+  $("kBags").textContent=bags.length;$("kPak").textContent=totPak;$("kKg").textContent=totKg.toFixed(1)+" kg";$("kCountries").textContent=countries.size;
+  $("goStep3").disabled=!bags.length;
+  $("bagRows").innerHTML=bags.length?bags.map(b=>`<tr>
+    <td><span class="code-tag">${esc(b.code)}</span></td>
+    <td>${esc(b.country)}</td>
+    <td>${esc(b.ag)}</td>
+    <td>${b.paks}</td>
+    <td>${b.kg.toFixed(1)}</td>
+    <td><span class="chip-g">HB-3 · Lista</span></td>
+    <td style="text-align:right"><button class="ma-btn ma-btn--danger" type="button" data-rm="${esc(b.code)}">Quitar</button></td>
+  </tr>`).join(""):`<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--ma-color-neutral-muted)">Escanea sacas cerradas CN35 para cargarlas al despacho.</td></tr>`;
+  $("vDisp").textContent=dispCode;$("vRoute").textContent=agObj.title;$("vAwb").textContent=$("awbInp").value||"—";
+  $("vBags").textContent=bags.length;$("vPak").textContent=totPak;$("vKg").textContent=totKg.toFixed(1)+" kg";
+  $("vRows").innerHTML=bags.map(b=>`<tr><td><span class="code-tag">${esc(b.code)}</span></td><td>${esc(b.country)}</td><td>${b.paks}</td><td>${b.kg.toFixed(1)}</td></tr>`).join("");
+  $("dDisp").textContent=dispCode;$("dSub").textContent=`${agObj.title} · AWB ${$("awbInp").value||"—"} · ${bags.length} sacas · ${totKg.toFixed(1)} kg`;
+  $("dRows").innerHTML=bags.map(b=>`<tr><td><span class="code-tag">${esc(b.code)}</span></td><td>${esc(b.country)}</td><td>${b.paks}</td><td>${b.kg.toFixed(1)}</td><td><span class="chip-g">TD-1 · Salida del Hub</span></td></tr>`).join("");
+}
+
+function addBag(raw,preset){
+  if(step!==2)setStep(2);
+  const code=(raw||"").trim().toUpperCase();if(!code)return;
+  if(code.startsWith("SORT")||code.startsWith("BOX-SRT")){showAlert("err",`<b>${esc(code)}</b> está marcada para <b>Sorting</b>: no puede ingresar a despacho directo de sacas CN35.`);return}
+  if(bags.some(b=>b.code===code)){showAlert("warn",`La saca <b>${esc(code)}</b> ya fue cargada en este despacho.`);return}
+  const item=preset||{code,country:code.includes("MX")?"México":code.includes("CO")?"Colombia":"Chile",ag:code.includes("MX")?"Estafeta · Postal":code.includes("CO")?"Servientrega · Comercial":"Correos de Chile · Postal",paks:110,kg:16.5};
+  item.code=code;bags.unshift(item);
+  showAlert("ok",`Saca <b>${esc(code)}</b> (${esc(item.country)}) cargada al despacho · <b>HB-3</b>.`);
+  render();
+}
+
+document.querySelectorAll(".step").forEach(b=>b.addEventListener("click",()=>setStep(+b.dataset.st)));
+$("countrySel").addEventListener("change",render);
+$("agList").addEventListener("click",e=>{const b=e.target.closest("[data-ag]");if(b){selAg=b.dataset.ag;render()}});
+$("goStep2").addEventListener("click",()=>setStep(2));
+$("back1").addEventListener("click",()=>setStep(1));
+$("goStep3").addEventListener("click",()=>setStep(3));
+$("back2").addEventListener("click",()=>setStep(2));
+$("confirmBtn").addEventListener("click",()=>setStep(4));
+$("newDispBtn").addEventListener("click",()=>{dispSeq++;bags=[];$("alertBar").hidden=true;setStep(1)});
+$("scanForm").addEventListener("submit",e=>{e.preventDefault();addBag($("code").value);$("code").value="";$("code").focus()});
+$("bagRows").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b){bags=bags.filter(x=>x.code!==b.dataset.rm);render()}});
+$("samples").addEventListener("click",e=>{
+  const b=e.target.closest("[data-s]");if(!b)return;const k=b.dataset.s;
+  if(k==="cl")addBag("WBAWBCL"+(1000+Math.floor(Math.random()*8999)),{country:"Chile",ag:"Correos de Chile · Postal",paks:128,kg:19.1});
+  if(k==="mx")addBag("WBAWBMX"+(1000+Math.floor(Math.random()*8999)),{country:"México",ag:"Estafeta · Postal",paks:92,kg:14.8});
+  if(k==="co")addBag("WBAWBCO"+(1000+Math.floor(Math.random()*8999)),{country:"Colombia",ag:"Servientrega · Comercial",paks:84,kg:13.0});
+  if(k==="sort")addBag("BOX-SRT-PE-019");
+  if(k==="dup")addBag(bags[0]?bags[0].code:"AWBAWBCL60042001010020");
+});
+render();
+}
+</script>
+<script>
+document.addEventListener("click",function(e){
+ var fab=document.getElementById("protoFab"),ctrl=document.getElementById("protoCtrl");
+ if(fab&&ctrl){if(e.target.closest("#protoFab")){var on=ctrl.classList.toggle("is-open");fab.setAttribute("aria-expanded",String(on));return}if(!e.target.closest("#protoCtrl")){ctrl.classList.remove("is-open");fab.setAttribute("aria-expanded","false")}}
+ var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;var h=a.getAttribute("href");e.preventDefault();
+ if(h.indexOf("#go-")===0){try{parent.postMessage({proto:h.slice(4)},"*")}catch(_){}e.stopPropagation();return}
+},true);
+</script>
+</body>
+</html>

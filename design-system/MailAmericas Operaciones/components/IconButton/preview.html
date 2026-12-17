@@ -1,0 +1,18 @@
+<!-- @dsCard group="Acciones" height=90 -->
+<div class="ma-root" style="padding:20px;background:var(--ma-color-neutral-bg);min-height:100%;">
+<div style="display:flex;gap:6px;align-items:center;">
+  <button class="ma-icon-btn" title="Ver resumen" aria-label="Ver resumen"><span data-icon="eye"></span></button>
+  <button class="ma-icon-btn" title="Cerrar serie" aria-label="Cerrar serie"><span data-team="lock"></span></button>
+  <button class="ma-icon-btn" title="Ver escaneos" aria-label="Ver escaneos"><span data-team="list"></span></button>
+  <button class="ma-icon-btn" title="Imprimir etiqueta" aria-label="Imprimir etiqueta"><span data-team="print"></span></button>
+  <button class="ma-icon-btn" title="Asignar usuario" aria-label="Asignar usuario"><span data-team="assign"></span></button>
+  <button class="ma-icon-btn ma-icon-btn--primary" title="Seleccionar para cerrar" aria-label="Seleccionar para cerrar"><span data-team="lock"></span></button>
+</div>
+</div>
+<script>
+(function(){var M=window.MAOps; if(!M) return;
+document.querySelectorAll('[data-icon]').forEach(function(el){el.style.display='inline-flex';el.innerHTML=M.I[el.dataset.icon]();});
+document.querySelectorAll('[data-team]').forEach(function(el){el.style.display='inline-flex';el.innerHTML=M.TEAM_ICONS[el.dataset.team].replace('width="16" height="16"','width="30" height="30"');});
+document.querySelectorAll('[data-art]').forEach(function(el){var f=M.illustrations[el.dataset.art];el.innerHTML=typeof f==='function'?f(Number(el.dataset.size||128)):f;});
+})();
+</script>

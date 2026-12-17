@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDA · Inbound de sacas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --ma-green:#568c13;--ma-green-h:#46730f;--ma-green-soft:#e3f3d8;
+  --ma-orange:#ff8d0c;--ma-orange-soft:#ffe7cc;--ma-sort-chip:#cc6d02;
+  --ma-ink:#0f1528;--ma-ink2:#1e293b;--ma-slate:#475569;--ma-muted:#64748b;--ma-ph:#94a3b8;
+  --ma-line:#cbd5e1;--ma-soft:#e2e8f0;--ma-s2:#f1f5f9;--ma-bg:#f5f8fb;
+  --ma-danger:#dc2626;--ma-danger-soft:#fdecea;
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:var(--font);color:var(--ma-ink);background:#dbe3ec;-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;align-items:center;padding:18px 12px 76px}
+button,input{font:inherit;color:inherit}
+
+/* Marco PDA (375px) */
+.pda{
+  width:min(375px,100%);height:min(760px,calc(100vh - 96px));min-height:520px;
+  background:var(--ma-s2);border-radius:24px;overflow:hidden;position:relative;
+  display:flex;flex-direction:column;
+  box-shadow:0 20px 50px rgba(15,21,40,.24),0 0 0 6px #1e293b;
+}
+@media (max-width:440px){
+  body{padding:0 0 74px;background:var(--ma-s2)}
+  .pda{width:100%;height:calc(100vh - 74px);border-radius:0;box-shadow:none}
+}
+
+/* Header PDA con textura kraft */
+.pda-head{
+  position:relative;flex:none;height:72px;padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(135deg,#6b472b 0%,#3a2515 55%,#24160c 100%);
+  color:#fff;overflow:hidden;
+}
+.pda-head svg.bg{position:absolute;inset:0;width:100%;height:100%;opacity:.28;pointer-events:none}
+.pda-back{
+  position:relative;z-index:1;width:36px;height:36px;border:none;border-radius:8px;
+  background:rgba(241,245,249,.78);color:var(--ma-ink);display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.pda-back:hover{background:#fff}
+.pda-title{position:relative;z-index:1;margin:0;font-size:16px;font-weight:600;color:#fff;text-align:center}
+.pda-sp{width:36px;flex:none}
+
+/* Cuerpo con scroll */
+.pda-body{
+  flex:1;overflow-y:auto;padding:16px 18px 28px;display:flex;flex-direction:column;gap:14px;
+  scroll-behavior:smooth;
+}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  background:#fff;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:500;
+  color:var(--ma-slate);display:inline-flex;align-items:center;gap:5px;
+  box-shadow:0 1px 2px rgba(15,21,40,.06);
+}
+.chip svg{width:14px;height:14px;flex:none;color:var(--ma-slate)}
+
+/* Buscador / Escaneo */
+.scan-box{background:var(--ma-orange-soft);border-radius:12px;padding:10px}
+.scan-inp{
+  background:#fff;border:1px solid var(--ma-line);border-radius:8px;height:42px;
+  padding:0 10px 0 12px;display:flex;align-items:center;gap:8px;
+}
+.scan-inp:focus-within{border-color:var(--ma-green)}
+.scan-inp input{flex:1;min-width:0;border:none;outline:none;background:none;font-size:14px;color:var(--ma-ink)}
+.scan-inp input::placeholder{color:var(--ma-ph)}
+.kbd-btn{border:none;background:none;padding:4px;color:var(--ma-muted);cursor:pointer;display:flex;border-radius:6px}
+.kbd-btn:hover{background:var(--ma-s2);color:var(--ma-ink)}
+
+/* Títulos de sección */
+.sec-h{margin:2px 0 -4px;font-size:15px;font-weight:600;color:var(--ma-ink)}
+
+/* Tarjeta Regla */
+.regla{
+  border-radius:12px;padding:14px 16px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+}
+.regla--ok{background:var(--ma-green-soft)}
+.regla--sort{background:var(--ma-orange-soft)}
+.regla--load{background:#fff;border:1px solid var(--ma-soft)}
+.regla__k{font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;color:var(--ma-slate)}
+.regla__v{font-size:22px;font-weight:700;line-height:1.15;color:var(--ma-ink)}
+.regla__d{font-size:12px;color:var(--ma-ink2);line-height:1.35}
+.ev-count{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ma-ink)}
+.ev-count span{color:var(--ma-ph);font-weight:600}
+.ev-bar{width:100%;height:6px;border-radius:999px;background:var(--ma-soft);overflow:hidden;margin-top:6px}
+.ev-bar span{display:block;height:100%;background:var(--ma-green);border-radius:999px}
+
+/* Tarjeta Último escaneado / Seguimiento */
+.last{
+  background:#fff;border-radius:14px;border-left:6px solid var(--ma-line);
+  padding:16px;box-shadow:0 3px 8px rgba(15,21,40,.06);
+}
+.last--ok{border-left-color:var(--ma-green)}
+.last--warn{border-left-color:var(--ma-orange)}
+.last--err{border-left-color:var(--ma-danger)}
+.last--center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;min-height:178px}
+.last--center p{margin:0;font-size:13.5px;font-weight:500;color:var(--ma-ink2)}
+.last__k{font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:var(--ma-slate);margin-top:10px}
+.last__k:first-child{margin-top:0}
+.last__code{font-size:17px;font-weight:700;line-height:1.25;word-break:break-all;margin-top:2px}
+.last__grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.last__val{font-size:15px;font-weight:600;margin-top:2px;color:var(--ma-ink)}
+
+/* Anteriores */
+.ant-tools{display:flex;flex-direction:column;gap:8px}
+.ma-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ma-chip-sel{
+  height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--ma-line);background:#fff;
+  font:inherit;font-size:12.5px;font-weight:500;color:var(--ma-ink2);cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:background .15s,border-color .15s,color .15s;
+}
+.ma-chip-sel:hover{background:var(--ma-s2);border-color:var(--ma-ph)}
+.ma-chip-sel .chk{display:none;width:13px;height:13px;flex:none}
+.ma-chip-sel[aria-pressed="true"]{background:#26303b;border-color:#26303b;color:#fff}
+.ma-chip-sel[aria-pressed="true"] .chk{display:inline-flex}
+.ant-search{
+  background:#fff;border:1px solid var(--ma-soft);border-radius:10px;height:38px;
+  padding:0 12px;display:flex;align-items:center;gap:8px;
+}
+.ant-search input{flex:1;min-width:0;border:none;outline:none;background:none;font-size:13.5px}
+.ant-search input::placeholder{color:var(--ma-ph)}
+.ant-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 12px;gap:12px}
+.ant-empty p{margin:0;font-size:13.5px;font-weight:500;color:var(--ma-ink2)}
+.ant-list{display:flex;flex-direction:column;gap:10px}
+.saca-item{
+  width:100%;text-align:left;background:#fff;border:none;border-radius:14px;
+  padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  box-shadow:0 3px 6px rgba(15,21,40,.06);cursor:pointer;transition:transform .1s,box-shadow .12s;
+}
+.saca-item:hover{box-shadow:0 5px 12px rgba(15,21,40,.1)}
+.saca-item:active{transform:scale(.99)}
+.saca-item__info{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
+.saca-item__code{font-size:14.5px;font-weight:600;color:var(--ma-ink);overflow-wrap:anywhere}
+.saca-item__dt{font-size:12px;color:var(--ma-slate)}
+.badge{
+  display:inline-flex;align-items:center;justify-content:center;width:fit-content;
+  padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;color:#fff;
+}
+.badge--sort{background:var(--ma-sort-chip)}
+.badge--exp{background:var(--ma-green)}
+
+/* Botón flotante subir */
+.fab-top{
+  position:absolute;right:16px;bottom:16px;z-index:10;width:40px;height:40px;border-radius:10px;
+  border:none;background:var(--ma-ink2);color:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 16px rgba(15,21,40,.28);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s;
+}
+.fab-top.show{opacity:1;pointer-events:auto}
+
+/* Bottom Sheet Detalles de saca */
+.sheet-ov{
+  position:absolute;inset:0;z-index:30;background:rgba(15,21,40,.45);
+  display:flex;align-items:flex-end;
+}
+.sheet-ov[hidden]{display:none}
+.sheet{
+  width:100%;background:#fff;border-radius:20px 20px 0 0;padding:10px 20px 22px;
+  box-shadow:0 -12px 32px rgba(15,21,40,.22);animation:slideUp .18s ease-out;
+}
+@keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.sheet__grip{width:38px;height:4px;border-radius:99px;background:var(--ma-line);margin:0 auto 12px}
+.sheet__title{margin:0 0 14px;font-size:16px;font-weight:600;text-align:center;color:var(--ma-ink)}
+.sheet__row{padding:8px 0}
+.sheet__k{font-size:12px;color:var(--ma-slate)}
+.sheet__v{font-size:15px;font-weight:600;color:var(--ma-ink);margin-top:2px;word-break:break-all}
+.sheet__split{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sheet__print{
+  margin-top:10px;padding:12px 0 4px;border-top:1px solid var(--ma-soft);
+  width:100%;background:none;border-left:none;border-right:none;border-bottom:none;
+  display:flex;align-items:center;justify-content:space-between;cursor:pointer;
+  font-size:14.5px;font-weight:500;color:var(--ma-ink);
+}
+.sheet__print:hover{color:var(--ma-green)}
+.sheet__print span{display:inline-flex;align-items:center;gap:8px}
+
+/* Toast PDA */
+.pda-toast{
+  position:absolute;top:82px;left:16px;right:16px;z-index:40;background:var(--ma-ink2);color:#fff;
+  border-radius:10px;padding:10px 14px;font-size:13px;box-shadow:0 8px 20px rgba(15,21,40,.25);
+  display:flex;align-items:center;gap:8px;
+}
+.pda-toast[hidden]{display:none}
+.pda-toast i{width:8px;height:8px;border-radius:50%;background:#86d05a;flex:none}
+
+/* Footer del prototipo */
+.pfoot{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.pfoot__fab{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(30,41,59,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font:600 13px/1 var(--font);cursor:pointer;box-shadow:0 8px 24px rgba(15,21,40,.22)}
+.pfoot__fab:hover{background:#0f1528}
+.pfoot.is-open .pfoot__fab svg.chev{transform:rotate(180deg)}
+.pfoot__in{display:none;flex-direction:column;align-items:stretch;gap:12px;width:min(360px,calc(100vw - 32px));padding:14px;border-radius:14px;background:rgba(30,41,59,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);color:#fff;box-shadow:0 16px 40px rgba(15,21,40,.3)}
+.pfoot.is-open .pfoot__in{display:flex}
+.pfoot__nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pfoot__k{font:600 11.5px var(--font);letter-spacing:.3px;text-transform:uppercase;color:#cbd5e1;margin-right:4px}
+.pcta{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:6px;font:600 13.5px var(--font);text-decoration:none;white-space:nowrap}
+.pcta--go{background:#fff;color:#0f1528}.pcta--go:hover{background:#eef2f6}
+.pcta--on{background:#76bd1d;color:#0f1528}
+.pfoot__sep{width:1px;height:20px;background:rgba(255,255,255,.22);margin:0 4px}
+.grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pchip{height:28px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font-size:12px;font-weight:500;cursor:pointer}
+.pchip:hover{background:rgba(255,255,255,.18)}
+.pchip--ghost{border-style:dashed;color:#cbd5e1}
+@media (max-width:900px){body{padding-bottom:130px}.pfoot__sep{display:none}}
+</style>
+</head>
+<body>
+<div class="pda" id="pda">
+  <header class="pda-head">
+    <svg class="bg" viewBox="0 0 375 72" preserveAspectRatio="none" aria-hidden="true">
+      <polygon points="0,0 120,0 85,72 0,72" fill="#b47b48"/>
+      <polygon points="120,0 245,0 200,72 85,72" fill="#8f5b30"/>
+      <polygon points="245,0 375,0 375,72 200,72" fill="#c78d57"/>
+      <path d="M40 0 L15 72 M175 0 L145 72 M300 0 L265 72" stroke="#1e293b" stroke-width="8"/>
+    </svg>
+    <button class="pda-back" type="button" id="pdaBack" aria-label="Volver">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <h1 class="pda-title">Inbound de sacas</h1>
+    <span class="pda-sp"></span>
+  </header>
+
+  <div class="pda-body" id="pdaBody">
+    <div class="chips">
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.2"/><path d="M16 14a4.5 4.5 0 0 1 5 5"/></svg>Mesa equipo azul</span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>ORD92882223</span>
+    </div>
+
+    <form class="scan-box" id="scanForm" autocomplete="off">
+      <div class="scan-inp">
+        <input id="code" placeholder="Escanea o busca por código" spellcheck="false">
+        <button class="kbd-btn" type="button" id="kbdBtn" title="Enfocar teclado" aria-label="Enfocar teclado">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M17 10h.01M7 14h10"/></svg>
+        </button>
+      </div>
+    </form>
+
+    <h2 class="sec-h">Último escaneado</h2>
+    <div id="lastArea"></div>
+
+    <h2 class="sec-h">Anteriores</h2>
+    <div id="antSearchWrap" class="ant-tools" hidden>
+      <div class="ma-chips" id="pdaFilter" role="group" aria-label="Filtrar anteriores">
+        <button class="ma-chip-sel" type="button" data-f="exp" aria-pressed="false"><svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Despacho (<span id="pdaFcExp">0</span>)</button>
+        <button class="ma-chip-sel" type="button" data-f="sort" aria-pressed="false"><svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Sorting (<span id="pdaFcSort">0</span>)</button>
+      </div>
+      <div class="ant-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg>
+        <input id="qAnt" type="search" placeholder="Buscar paquete" aria-label="Buscar en anteriores">
+      </div>
+    </div>
+    <div id="antArea"></div>
+  </div>
+
+  <button class="fab-top" id="fabTop" type="button" aria-label="Subir">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+  </button>
+
+  <div class="pda-toast" id="pdaToast" hidden><i></i><span id="pdaToastTxt"></span></div>
+
+  <div class="sheet-ov" id="sheetOv" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet__grip"></div>
+      <h3 class="sheet__title" id="sheetTitle">Detalles de saca</h3>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+</div>
+
+<footer class="pfoot" id="protoCtrl" role="region" aria-label="Controles del prototipo">
+  <div class="pfoot__in" id="protoPop">
+    <div class="pfoot__nav" role="navigation" aria-label="Prototipos">
+      <span class="pfoot__k" style="width:100%">Prototipos</span>
+      <a class="pcta pcta--go" href="#go-plano">Plano <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      <a class="pcta pcta--go" href="#go-fulfillment">Fulfillment <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      <span class="pcta pcta--on" aria-current="page">PDA</span>
+      <a class="pcta pcta--go" href="#go-expedicion">Expedición <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      <a class="pcta pcta--go" href="#go-reglas">Reglas de sorting <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+    </div>
+    <div class="grp" id="samples" aria-label="Simular escaneos PDA">
+      <span class="pfoot__k" style="width:100%">Simular escaneo</span>
+      <button class="pchip" type="button" data-s="exp">Despacho</button>
+      <button class="pchip" type="button" data-s="sort">Varios países</button>
+      <button class="pchip" type="button" data-s="err">Sin manifiesto</button>
+      <button class="pchip" type="button" data-s="dup">Repetida</button>
+      <button class="pchip pchip--ghost" type="button" data-s="reset">Vaciar</button>
+    </div>
+  </div>
+  <button class="pfoot__fab" type="button" id="protoFab" aria-expanded="false" aria-controls="protoPop">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8cc63f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    <span>Prototipos</span>
+    <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+  </button>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const BARCODE_SVG=`<svg width="84" height="84" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#94a3b8" stroke-width="1.8"><path d="M4 18V8a4 4 0 0 1 4-4h10M82 4h10a4 4 0 0 1 4 4v10M96 82v10a4 4 0 0 1-4 4H82M18 96H8a4 4 0 0 1-4-4V82"/></g><rect x="18" y="18" width="5" height="64" fill="#94a3b8"/><rect x="27" y="18" width="2" height="64" fill="#94a3b8"/><rect x="33" y="18" width="6" height="64" fill="#94a3b8"/><rect x="43" y="18" width="3" height="64" fill="#94a3b8"/><rect x="50" y="18" width="6" height="64" fill="#94a3b8"/><rect x="60" y="18" width="2" height="64" fill="#94a3b8"/><rect x="66" y="18" width="5" height="64" fill="#94a3b8"/><rect x="75" y="18" width="4" height="64" fill="#94a3b8"/></svg>`;
+const ERR_SVG=`<svg width="78" height="72" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9.5v4.2"/><circle cx="12" cy="16.8" r=".8" fill="#dc2626"/></svg>`;
+const DUP_SVG=`<svg width="96" height="82" viewBox="0 0 120 100" aria-hidden="true"><polygon points="48,14 82,30 48,46 14,30" fill="#f6c690"/><polygon points="14,30 48,46 48,84 14,68" fill="#e9a55e"/><polygon points="48,46 82,30 82,68 48,84" fill="#cf8a45"/><path d="M31,22 L65,38 L65,56" fill="none" stroke="#3b4454" stroke-width="5"/><circle cx="88" cy="40" r="18" fill="#ffe7cc" stroke="#ff8d0c" stroke-width="2.5"/><path d="M88 31v9" stroke="#cc6d02" stroke-width="2.6" stroke-linecap="round"/><circle cx="88" cy="46" r="1.6" fill="#cc6d02"/></svg>`;
+const EMPTY_BOXES_SVG=`<svg width="136" height="128" viewBox="0 0 140 132" aria-hidden="true"><ellipse cx="70" cy="108" rx="54" ry="18" fill="#cbd5e1" opacity=".45"/><polygon points="70,48 118,70 70,92 22,70" fill="#e2e8f0"/><polygon points="22,70 70,92 70,120 22,98" fill="#cbd5e1"/><polygon points="70,92 118,70 118,98 70,120" fill="#b4c0cf"/><polygon points="70,10 110,28 70,46 30,28" fill="#cbd5e1"/><polygon points="30,28 70,46 70,78 30,60" fill="#94a3b8"/><polygon points="70,46 110,28 110,60 70,78" fill="#7c8b9e"/><path d="M50,19 L90,37 L90,52" fill="none" stroke="#475569" stroke-width="5"/></svg>`;
+
+let seq=10122,EV=null,tTimer=0;
+const S={rows:[],last:null,mode:"empty",q:"",filter:"all"};
+const pad=n=>String(n).padStart(2,"0");
+const stamp=d=>`${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+function toast(txt){
+  const el=$("pdaToast");$("pdaToastTxt").textContent=txt;el.hidden=false;
+  clearTimeout(tTimer);tTimer=setTimeout(()=>el.hidden=true,2600);
+}
+
+function makeSample(kind){
+  seq+=11;
+  if(kind==="exp")return{code:`WBAWBMXMEXDBUR500040${seq}`,act:"exp",dest:"Colombia",canal:"Comercial",guia:"106-3147424",pk:74,at:new Date()};
+  if(kind==="sort")return{code:`WBAWBMXMEXDBUR4010${seq}`,act:"sort",dest:"Varios países",canal:"Varios canales",guia:"160-94087512",pk:72,at:new Date()};
+  return{code:`NB12379584304`,act:"err",at:new Date()};
+}
+
+function renderLast(n){
+  const el=$("lastArea");
+  if(S.mode==="empty"||!S.last){
+    el.innerHTML=`<div class="last last--center">${BARCODE_SVG}<p>Escanea los paquetes a ingresar</p></div>`;
+    return;
+  }
+  const r=S.last;
+  if(S.mode==="loading"){
+    const done=n||0,pct=Math.round((done/r.pk)*100);
+    el.innerHTML=`
+      <div class="regla regla--load">
+        <div class="regla__k">REGLA</div>
+        <div class="ev-count">${done}/ <span>${r.pk} paquetes</span></div>
+        <div class="ev-bar"><span style="width:${pct}%"></span></div>
+      </div>
+      <div class="last" style="margin-top:10px">
+        <div class="last__k">SEGUIMIENTO</div>
+        <div class="last__code">${esc(r.code)}</div>
+        <div class="last__grid">
+          <div><div class="last__k">PAÍS DE DESTINO</div><div class="last__val">--</div></div>
+          <div><div class="last__k">CANAL</div><div class="last__val">--</div></div>
+        </div>
+      </div>`;
+    return;
+  }
+  if(S.mode==="err"){
+    el.innerHTML=`<div class="last last--err last--center">${ERR_SVG}<p>N° de tracking inválido</p></div>`;
+    return;
+  }
+  if(S.mode==="dup"){
+    el.innerHTML=`<div class="last last--warn last--center">${DUP_SVG}<p>Saca ya ingresada al sistema</p></div>`;
+    return;
+  }
+  const isExp=r.act==="exp";
+  el.innerHTML=`
+    <div class="regla ${isExp?"regla--ok":"regla--sort"}">
+      <div class="regla__k">REGLA</div>
+      <div class="regla__v">${isExp?esc(r.dest):"Sorting"}</div>
+      <div class="regla__d">${isExp?`Continuar a despacho · canal ${esc(r.canal)} · CN35 se mantiene`:"Varios países · varios canales · CN35 desasociado"}</div>
+    </div>
+    <div class="last last--ok" style="margin-top:10px">
+      <div class="last__k">SEGUIMIENTO</div>
+      <div class="last__code">${esc(r.code)}</div>
+      <div class="last__grid">
+        <div><div class="last__k">PAÍS DE DESTINO</div><div class="last__val">${esc(r.dest)}</div></div>
+        <div><div class="last__k">CANAL</div><div class="last__val">${esc(r.canal)}</div></div>
+      </div>
+    </div>`;
+}
+
+function renderList(){
+  const wrap=$("antSearchWrap"),area=$("antArea");
+  wrap.hidden=S.rows.length===0;
+  $("pdaFcExp").textContent=S.rows.filter(r=>r.act==="exp").length;
+  $("pdaFcSort").textContent=S.rows.filter(r=>r.act==="sort").length;
+  document.querySelectorAll("#pdaFilter .ma-chip-sel").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.f===S.filter)));
+  const q=S.q.trim().toLowerCase();
+  const list=S.rows.filter(r=>(S.filter==="all"||r.act===S.filter)&&(!q||r.code.toLowerCase().includes(q)||r.dest.toLowerCase().includes(q)));
+  if(!S.rows.length){
+    area.innerHTML=`<div class="ant-empty">${EMPTY_BOXES_SVG}<p>Aún no hay sacas ingresadas</p></div>`;
+    return;
+  }
+  area.innerHTML=list.length?`<div class="ant-list">${list.map(r=>`
+    <button class="saca-item" type="button" data-open="${esc(r.code)}">
+      <div class="saca-item__info">
+        <span class="badge ${r.act==="exp"?"badge--exp":"badge--sort"}">${r.act==="exp"?"Despacho":"Sorting"}</span>
+        <span class="saca-item__code">${esc(r.code)}</span>
+        <span class="saca-item__dt">${stamp(r.at)}</span>
+      </div>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>`).join("")}</div>`
+  :`<div class="ant-empty"><p>Sin resultados para "${esc(S.q)}"</p></div>`;
+}
+
+function scan(rec){
+  if(EV){cancelAnimationFrame(EV);EV=null}
+  if(rec.act==="err"){
+    S.last=rec;S.mode="err";renderLast();return;
+  }
+  const dup=S.rows.find(x=>x.code===rec.code);
+  if(dup){
+    S.last=dup;S.mode="dup";renderLast();return;
+  }
+  S.last=rec;S.mode="loading";
+  const t0=performance.now(),dur=1100;
+  const step=now=>{
+    const u=Math.min(1,(now-t0)/dur);
+    if(u<1){renderLast(Math.round(rec.pk*u));EV=requestAnimationFrame(step)}
+    else{EV=null;S.mode="ok";S.rows.unshift(rec);renderLast();renderList()}
+  };
+  renderLast(0);EV=requestAnimationFrame(step);
+}
+
+function openDetail(code){
+  const r=S.rows.find(x=>x.code===code);if(!r)return;
+  const isExp=r.act==="exp";
+  $("sheetBody").innerHTML=`
+    <div class="sheet__row"><div class="sheet__k">Seguimiento</div><div class="sheet__v">${esc(r.code)}</div></div>
+    <div class="sheet__row"><div class="sheet__k">Destino</div><div class="sheet__v">${esc(r.dest)}</div></div>
+    <div class="sheet__row"><div class="sheet__k">Canal</div><div class="sheet__v">${esc(r.canal)}</div></div>
+    <div class="sheet__row"><div class="sheet__k">Guía aérea</div><div class="sheet__v">${esc(r.guia)}</div></div>
+    <div class="sheet__row"><div class="sheet__k">Paquetes</div><div class="sheet__v">${r.pk}</div></div>
+    <div class="sheet__row sheet__split">
+      <div><div class="sheet__k">Escaneado en</div><div class="sheet__v">${stamp(r.at)}</div></div>
+      <span class="badge ${isExp?"badge--exp":"badge--sort"}">${isExp?"Despacho":"Sorting"}</span>
+    </div>
+    ${isExp?`<button class="sheet__print" type="button" id="sheetPrint"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Imprimir etiqueta</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>`:""}`;
+  $("sheetOv").hidden=false;
+  const p=$("sheetPrint");
+  if(p)p.onclick=()=>{$("sheetOv").hidden=true;toast("Etiqueta enviada a impresora PDA")};
+}
+
+$("scanForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const v=$("code").value.trim().toUpperCase();
+  $("code").value="";if(!v)return;
+  const ex=S.rows.find(x=>x.code===v);
+  if(ex)scan(ex);
+  else if(v.startsWith("NB")||v.length<8)scan({code:v,act:"err",at:new Date()});
+  else scan({code:v,act:v.includes("SORT")?"sort":"exp",dest:v.includes("SORT")?"Varios países":"Colombia",canal:v.includes("SORT")?"Varios canales":"Comercial",guia:"106-3147424",pk:74,at:new Date()});
+});
+$("kbdBtn").addEventListener("click",()=>$("code").focus());
+$("qAnt").addEventListener("input",e=>{S.q=e.target.value;renderList()});
+$("pdaFilter").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;S.filter=S.filter===b.dataset.f?"all":b.dataset.f;renderList()});
+$("antArea").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)openDetail(b.dataset.open)});
+$("sheetOv").addEventListener("click",e=>{if(e.target===$("sheetOv"))$("sheetOv").hidden=true});
+$("pdaBody").addEventListener("scroll",()=>$("fabTop").classList.toggle("show",$("pdaBody").scrollTop>140));
+$("fabTop").addEventListener("click",()=>$("pdaBody").scrollTo({top:0,behavior:"smooth"}));
+$("pdaBack").addEventListener("click",()=>toast("Volviendo al menú de Operaciones PDA"));
+
+$("samples").addEventListener("click",e=>{
+  const b=e.target.closest("[data-s]");if(!b)return;
+  const s=b.dataset.s;
+  if(s==="reset"){if(EV)cancelAnimationFrame(EV);S.rows=[];S.last=null;S.mode="empty";S.q="";S.filter="all";$("qAnt").value="";renderLast();renderList();return}
+  if(s==="dup"){if(S.rows[0])scan(S.rows[0]);else toast("Escanea primero una saca");return}
+  const r=makeSample(s);$("code").value=r.code;setTimeout(()=>{$("code").value="";scan(r)},180);
+});
+
+/* Seed inicial opcional (vacío por defecto; usa Simular abajo o escanea) */
+renderLast();renderList();
+}
+</script>
+<script>
+document.addEventListener("click",function(e){
+ var fab=document.getElementById("protoFab"),ctrl=document.getElementById("protoCtrl");
+ if(fab&&ctrl){if(e.target.closest("#protoFab")){var on=ctrl.classList.toggle("is-open");fab.setAttribute("aria-expanded",String(on));return}if(!e.target.closest("#protoCtrl")){ctrl.classList.remove("is-open");fab.setAttribute("aria-expanded","false")}}
+ var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;var h=a.getAttribute("href");e.preventDefault();
+ if(h.indexOf("#go-")===0){try{parent.postMessage({proto:h.slice(4)},"*")}catch(_){}}
+},true);
+</script>
+</body>
+</html>

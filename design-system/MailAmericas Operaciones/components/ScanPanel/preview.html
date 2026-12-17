@@ -1,0 +1,21 @@
+<!-- @dsCard group="Escaneo" height=330 -->
+<div class="ma-root" style="padding:20px;background:var(--ma-color-neutral-bg);min-height:100%;">
+<div class="ma-scan ma-scan--green" style="margin-bottom:14px;">
+  <div class="ma-scan__title">Escanea o ingresa manualmente el contenedor</div>
+  <div style="display:flex;gap:14px;margin-bottom:12px;position:relative;z-index:1;"><label class="ma-radio"><input type="radio" name="s" checked> Agregar</label><label class="ma-radio"><input type="radio" name="s"> Remover</label></div>
+  <div class="ma-scan__row"><div class="ma-field"><span data-icon="search"></span><input placeholder="Ingresa el n° de tracking"></div><button class="ma-btn ma-btn--primary" style="height:38px;">Buscar</button></div>
+  <div class="ma-scan__art" data-art="boxes"></div>
+</div>
+<div class="ma-scan ma-scan--orange">
+  <div class="ma-scan__title">Escanea o ingresa manualmente el código</div>
+  <div class="ma-scan__row"><div class="ma-field"><span data-icon="search"></span><input placeholder="Código del contenedor"></div><button class="ma-btn ma-btn--scan" style="height:38px;">Buscar</button></div>
+  <div class="ma-scan__art" data-art="boxes"></div>
+</div>
+</div>
+<script>
+(function(){var M=window.MAOps; if(!M) return;
+document.querySelectorAll('[data-icon]').forEach(function(el){el.style.display='inline-flex';el.innerHTML=M.I[el.dataset.icon]();});
+document.querySelectorAll('[data-team]').forEach(function(el){el.style.display='inline-flex';el.innerHTML=M.TEAM_ICONS[el.dataset.team].replace('width="16" height="16"','width="30" height="30"');});
+document.querySelectorAll('[data-art]').forEach(function(el){var f=M.illustrations[el.dataset.art];el.innerHTML=typeof f==='function'?f(Number(el.dataset.size||128)):f;});
+})();
+</script>

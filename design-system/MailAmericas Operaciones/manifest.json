@@ -1,0 +1,249 @@
+{
+  "manifestVersion": 3,
+  "name": "MailAmericas Operaciones",
+  "namespace": "MAOps",
+  "files": [
+    "assets/Iconos/README.md",
+    "assets/Ilustraciones/README.md",
+    "components/Avatar/README.md",
+    "components/Button/README.md",
+    "components/Confirm/README.md",
+    "components/Field/README.md",
+    "components/IconButton/README.md",
+    "components/LastScan/README.md",
+    "components/Modal/README.md",
+    "components/Pager/README.md",
+    "components/Pill/README.md",
+    "components/ScanPanel/README.md",
+    "components/SerieCard/README.md",
+    "components/SerieWarning/README.md",
+    "components/Stat/README.md",
+    "components/Status/README.md",
+    "components/Table/README.md",
+    "components/Tabs/README.md",
+    "components/Toast/README.md",
+    "components/bundle.css",
+    "components/bundle.js",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "Avatar",
+      "group": "Datos",
+      "summary": "Iniciales en un círculo gris de 27 px; en grupo se superponen 8 px."
+    },
+    {
+      "name": "Button",
+      "group": "Acciones",
+      "summary": "Botón de acción con seis variantes y tres tamaños; la variante dice el peso de la acción, no su color favorito."
+    },
+    {
+      "name": "Confirm",
+      "group": "Superposiciones",
+      "summary": "Confirmación ilustrada para decisiones con consecuencia: encabezado ámbar con ilustración, pregunta, datos de contexto y acciones apiladas."
+    },
+    {
+      "name": "Field",
+      "group": "Formularios",
+      "summary": "Controles de formulario: input con ícono (ma-field), select (ma-select), radio (ma-radio), checkbox (ma-checkbox), etiqueta (ma-label) y error en línea (ma-inl…"
+    },
+    {
+      "name": "IconButton",
+      "group": "Acciones",
+      "summary": "Botón cuadrado de 30 px para acciones por fila de tabla."
+    },
+    {
+      "name": "LastScan",
+      "group": "Escaneo",
+      "summary": "Resultado del último escaneo, pensado para leerse a un metro de la pantalla: vacío, éxito o advertencia."
+    },
+    {
+      "name": "Modal",
+      "group": "Superposiciones",
+      "summary": "Diálogo de trabajo con encabezado, cuerpo con scroll y pie de acciones."
+    },
+    {
+      "name": "Pager",
+      "group": "Navegación",
+      "summary": "Paginación centrada al pie de una hoja: flechas y página actual en verde."
+    },
+    {
+      "name": "Pill",
+      "group": "Datos",
+      "summary": "Piezas pequeñas para cantidades, códigos y metadatos: ma-pill, ma-pill--code, ma-tag, ma-chip, ma-kpi y ma-rel."
+    },
+    {
+      "name": "ScanPanel",
+      "group": "Escaneo",
+      "summary": "Panel de entrada para pistola de escaneo o tipeo manual, con ilustración a la derecha."
+    },
+    {
+      "name": "SerieCard",
+      "group": "Escaneo",
+      "summary": "Tarjeta de una serie en proceso: tipo, alias, código, proveedor, servicio, equipo y número de contenedores."
+    },
+    {
+      "name": "SerieWarning",
+      "group": "Superposiciones",
+      "summary": "Advertencia de Expedición cuando se escanea suelto un contenedor que pertenece a una serie cerrada aún sin escanear."
+    },
+    {
+      "name": "Stat",
+      "group": "Datos",
+      "summary": "Métricas de resumen: tarjetas ma-stat con ícono en color, y la franja ma-summary-band del modal Resumen."
+    },
+    {
+      "name": "Status",
+      "group": "Datos",
+      "summary": "Badge sólido del estado de un contenedor o serie: Abierto (naranja oscuro) o Cerrado (azul)."
+    },
+    {
+      "name": "Table",
+      "group": "Datos",
+      "summary": "Tabla de datos con encabezado gris redondeado y filas separadas por una línea."
+    },
+    {
+      "name": "Tabs",
+      "group": "Navegación",
+      "summary": "Pestañas tipo carpeta pegadas a una hoja blanca (ma-sheet), con contador y acciones de página a la derecha."
+    },
+    {
+      "name": "Toast",
+      "group": "Feedback",
+      "summary": "Confirmación breve arriba a la derecha tras una acción, y estado vacío (ma-empty) para listas sin contenido."
+    }
+  ],
+  "assetGroups": [
+    {
+      "name": "Ilustraciones",
+      "order": [
+        "boxes.svg",
+        "trolley.svg",
+        "crate.svg",
+        "parcel.svg",
+        "barcode.svg",
+        "boxes-stacked.png"
+      ],
+      "files": [
+        {
+          "path": "assets/Ilustraciones/boxes.svg",
+          "id": "b14cd1c2b96da2c346d729554d13a8e1"
+        },
+        {
+          "path": "assets/Ilustraciones/trolley.svg",
+          "id": "2bdb78fe1a19f58655feff28698c14fd"
+        },
+        {
+          "path": "assets/Ilustraciones/crate.svg",
+          "id": "26efea8e6cf6eb484172cff45a11fb57"
+        },
+        {
+          "path": "assets/Ilustraciones/parcel.svg",
+          "id": "c46c487e7d70814d6b73c34d651aa185"
+        },
+        {
+          "path": "assets/Ilustraciones/barcode.svg",
+          "id": "d8bd676db4e6c949de0a1774bc0a1154"
+        },
+        {
+          "path": "assets/Ilustraciones/boxes-stacked.png",
+          "id": "8d2e132fbda4c48aa3c176a3d5fdf9c9"
+        }
+      ]
+    },
+    {
+      "name": "Iconos",
+      "tile": "xs",
+      "order": [
+        "ver-escaneos.svg",
+        "cerrar.svg",
+        "imprimir.svg",
+        "asignar-usuario.svg"
+      ],
+      "files": [
+        {
+          "path": "assets/Iconos/ver-escaneos.svg",
+          "id": "0955a11577dc6c64f8fbbe8d2182d205"
+        },
+        {
+          "path": "assets/Iconos/cerrar.svg",
+          "id": "51ef9b836d3a5dc849ea9d9e69643c90"
+        },
+        {
+          "path": "assets/Iconos/imprimir.svg",
+          "id": "a06ca809360b7e87649ed149941d5174"
+        },
+        {
+          "path": "assets/Iconos/asignar-usuario.svg",
+          "id": "4d3ed2ea769796e4e92cb3db72f8688d"
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "files": {
+      "assets/Iconos/asignar-usuario.svg": {
+        "store": "blob",
+        "id": "4d3ed2ea769796e4e92cb3db72f8688d",
+        "bytes": 731,
+        "type": "image/svg+xml"
+      },
+      "assets/Iconos/cerrar.svg": {
+        "store": "blob",
+        "id": "51ef9b836d3a5dc849ea9d9e69643c90",
+        "bytes": 1224,
+        "type": "image/svg+xml"
+      },
+      "assets/Iconos/imprimir.svg": {
+        "store": "blob",
+        "id": "a06ca809360b7e87649ed149941d5174",
+        "bytes": 1197,
+        "type": "image/svg+xml"
+      },
+      "assets/Iconos/ver-escaneos.svg": {
+        "store": "blob",
+        "id": "0955a11577dc6c64f8fbbe8d2182d205",
+        "bytes": 676,
+        "type": "image/svg+xml"
+      },
+      "assets/Ilustraciones/barcode.svg": {
+        "store": "blob",
+        "id": "d8bd676db4e6c949de0a1774bc0a1154",
+        "bytes": 1019,
+        "type": "image/svg+xml"
+      },
+      "assets/Ilustraciones/boxes-stacked.png": {
+        "store": "blob",
+        "id": "8d2e132fbda4c48aa3c176a3d5fdf9c9",
+        "bytes": 41713,
+        "type": "image/png"
+      },
+      "assets/Ilustraciones/boxes.svg": {
+        "store": "blob",
+        "id": "b14cd1c2b96da2c346d729554d13a8e1",
+        "bytes": 2198,
+        "type": "image/svg+xml"
+      },
+      "assets/Ilustraciones/crate.svg": {
+        "store": "blob",
+        "id": "26efea8e6cf6eb484172cff45a11fb57",
+        "bytes": 1369,
+        "type": "image/svg+xml"
+      },
+      "assets/Ilustraciones/parcel.svg": {
+        "store": "blob",
+        "id": "c46c487e7d70814d6b73c34d651aa185",
+        "bytes": 1546,
+        "type": "image/svg+xml"
+      },
+      "assets/Ilustraciones/trolley.svg": {
+        "store": "blob",
+        "id": "2bdb78fe1a19f58655feff28698c14fd",
+        "bytes": 1943,
+        "type": "image/svg+xml"
+      }
+    },
+    "blobBytesUsed": 53616
+  }
+}

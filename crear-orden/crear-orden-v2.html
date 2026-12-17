@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crear orden · Prototipo v2</title>
+<style>
+:root{
+  --bg:#eef2f6;--surface:#fff;--sunken:#eef1f5;--ink:#0f1528;--ink2:#1e293b;--slate:#475569;--muted:#64748b;
+  --line:#d5dce4;--soft:#e5e9ef;--green:#5aa51c;--green-d:#3f7d0e;--green-soft:#eaf6db;--green-b:#cfe9ae;
+  --orange:#ff751f;--orange-soft:#fff4eb;--blue-soft:#e0efff;--blue:#0060bb;--danger:#b42318;--danger-soft:#fdecea;
+  --focus:0 0 0 3px rgba(30,41,59,.14);
+}
+*{box-sizing:border-box}
+body{margin:0;font:15px/22px Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:none;box-shadow:var(--focus)}
+.app{display:flex;min-height:100vh}
+nav{width:228px;background:var(--surface);border-radius:0 16px 0 0;padding:20px 0;flex:none}
+.logo{font-weight:700;font-size:16px;padding:0 20px 28px}.logo b{color:var(--green)}
+nav h6{margin:22px 20px 6px;font-size:11px;letter-spacing:.6px;color:var(--muted);font-weight:500}
+nav a{display:block;padding:10px 20px 10px 30px;color:var(--ink2);text-decoration:none}
+nav a.on{background:var(--sunken);font-weight:600}
+main{flex:1;min-width:0;padding:22px 32px 120px;max-width:1240px}
+.crumb{color:var(--muted);font-size:14px}.crumb b{color:var(--ink);font-weight:500}
+.head{display:flex;align-items:center;gap:14px;margin:8px 0 22px;flex-wrap:wrap}
+h1{margin:0;font-size:28px;line-height:34px;font-weight:600;flex:1}
+.draft{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.draft i{width:8px;height:8px;border-radius:99px;background:var(--green);display:inline-block}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border-radius:12px;padding:22px 24px;margin-bottom:16px;border:1px solid transparent}
+.card.done{border-color:var(--green-b)}
+.card-h{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.num{width:28px;height:28px;border-radius:99px;background:var(--sunken);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;flex:none}
+.done .num{background:var(--green);color:#fff}
+.card-h h2{margin:0;font-size:18px;font-weight:600;flex:1}
+.card-h small{color:var(--muted)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.mode[aria-checked=true]{border-color:var(--green);background:var(--green-soft)}
+.mode strong{font-size:16px}.mode span{color:var(--slate);font-size:14px;line-height:20px}
+.mode em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--green-d)}
+label.f{display:block;margin:16px 0 6px;color:var(--ink2)}
+.inp{width:100%;height:46px;border:1px solid var(--line);border-radius:8px;padding:0 14px;background:#fff;font-size:16px}
+.seg{display:inline-flex;background:var(--sunken);border-radius:8px;padding:4px;gap:4px}
+.seg button{height:34px;border:0;border-radius:6px;background:transparent;padding:0 14px;color:var(--slate)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink2);font-weight:500;box-shadow:0 0 0 1px var(--soft)}
+.tpls{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.tpl{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px}
+.tpl[aria-checked=true]{border-color:var(--green);background:var(--green-soft)}
+.tpl .n{flex:1}.tpl .n small{display:block;color:var(--muted);font-size:13px;line-height:18px}
+.tag{font-size:12.5px;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--sunken);color:var(--slate);white-space:nowrap}
+.tag.g{background:var(--green-soft);color:var(--green-d)}.tag.b{background:var(--blue-soft);color:var(--blue)}
+.tag.o{background:var(--orange-soft);color:#8f3a00}.tag.r{background:var(--danger-soft);color:var(--danger)}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:36px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:0 14px}
+.chip[aria-pressed=true]{background:var(--ink2);color:#fff;border-color:var(--ink2)}
+.scan{border:2px dashed var(--orange);background:var(--orange-soft);border-radius:10px;padding:14px;margin-top:14px}
+.scan .inp{border-color:#ffd3b0}
+.scan p{margin:6px 0 0;font-size:13.5px;color:#8f3a00;line-height:19px}
+.pk{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;max-height:150px;overflow:auto}
+.pk .tag{display:flex;align-items:center;gap:6px;font-family:ui-monospace,Menlo,monospace;font-weight:500;padding:3px 6px 3px 10px}
+.pk .tag button{border:0;background:transparent;font-size:16px;line-height:1;color:var(--muted);padding:0 2px}
+.pkbar{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--slate)}
+.link{border:0;background:none;color:var(--blue);padding:0;text-decoration:underline}
+.opt{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--soft)}
+.opt:first-of-type{border-top:0;padding-top:0}
+.opt .t{flex:1}.opt .t b{font-weight:600;display:flex;gap:8px;align-items:center}.opt .t span{color:var(--slate);font-size:14px;line-height:20px;display:block}
+.sw{width:42px;height:24px;border-radius:99px;border:0;background:#cbd5e1;padding:3px;display:flex;flex:none;transition:.15s}
+.sw i{width:18px;height:18px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(15,21,40,.25);transition:.15s}
+.sw[aria-checked=true]{background:var(--green);justify-content:flex-end}
+.sw[disabled]{opacity:.45;cursor:not-allowed}
+.hint{display:flex;gap:10px;background:var(--blue-soft);color:#0a3d73;border-radius:8px;padding:10px 14px;font-size:14px;line-height:20px;margin-top:12px}
+aside{position:sticky;top:16px}
+.prev{background:var(--surface);border-radius:12px;padding:22px 24px}
+.prev h2{margin:0 0 4px;font-size:17px;font-weight:600}
+.prev .sub{color:var(--muted);font-size:13.5px;margin-bottom:14px}
+.chutes{display:flex;flex-wrap:wrap;gap:4px}
+.ch{width:34px;height:34px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:13.5px;background:var(--sunken);color:var(--muted);transition:.15s;border:2px solid transparent}
+.ch.on{background:var(--green-soft);color:var(--ink)}
+.ch.hl{border-color:var(--green-d);background:var(--green);color:#fff;font-weight:600}
+.ch.dim{opacity:.35}
+.rules{margin-top:14px}
+.rule{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--soft);cursor:default;border-radius:6px}
+.rule:hover{background:var(--sunken)}
+.rule b{flex:1;font-weight:500}.rule .dot{width:10px;height:10px;border-radius:99px;background:var(--green)}
+.legend{font-size:13px;color:var(--muted);margin-top:8px}
+.check{margin-top:18px;padding-top:16px;border-top:1px solid var(--soft);display:flex;flex-direction:column;gap:8px}
+.check div{display:flex;gap:10px;align-items:center;font-size:14.5px;color:var(--muted)}
+.check div.ok{color:var(--ink2)}
+.check .ic{width:20px;height:20px;border-radius:99px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;flex:none}
+.check .ok .ic{background:var(--green);border-color:var(--green)}
+.bar{position:fixed;left:228px;right:0;bottom:0;background:#fff;box-shadow:0 -4px 16px rgba(15,21,40,.12);padding:14px 32px;display:flex;align-items:center;gap:12px;z-index:5}
+@media(max-width:700px){.bar{left:0}nav{display:none}}
+.bar .sum{flex:1;font-size:14.5px;color:var(--slate)}.bar .sum b{color:var(--ink)}
+.btn{height:44px;padding:0 20px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:500}
+.btn.p{background:var(--green-d);border-color:var(--green-d);color:#fff}
+.btn[disabled]{background:var(--sunken);border-color:var(--sunken);color:#9aa6b4;cursor:not-allowed}
+.toast{position:fixed;right:24px;top:24px;background:var(--ink);color:#fff;border-radius:10px;padding:14px 18px;box-shadow:0 10px 30px rgba(15,21,40,.3);display:none;z-index:9}
+.toast.show{display:block}
+.modal{position:fixed;inset:0;background:rgba(15,21,40,.5);display:none;align-items:center;justify-content:center;z-index:8}
+.modal.show{display:flex}
+.modal>div{background:#fff;border-radius:12px;padding:26px;max-width:480px;width:calc(100% - 32px)}
+.modal h3{margin:0 0 8px;font-size:20px}
+.modal dl{margin:14px 0;display:grid;grid-template-columns:130px 1fr;gap:6px 10px;font-size:14.5px}
+.modal dt{color:var(--muted)}.modal dd{margin:0;font-weight:500}
+.modal .act{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+kbd{font:12px ui-monospace,Menlo,monospace;background:var(--sunken);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+</style>
+</head>
+<body>
+<div class="app">
+<nav aria-label="Menú principal">
+  <div class="logo">MailAmericas<b>⌐</b></div>
+  <h6>CONFIGURACIÓN</h6><a href="#">Warehouses</a><a href="#">Usuarios</a>
+  <h6>OPERACIÓN</h6><a href="#" class="on">Órdenes</a><a href="#">Plantillas</a><a href="#">Reglas</a>
+</nav>
+
+<main>
+  <div class="crumb">Órdenes › <b>Crear orden</b></div>
+  <div class="head">
+    <h1>Orden <span style="color:var(--muted)">#123456</span></h1>
+    <span class="draft"><i></i><span id="draftTxt">Borrador guardado</span></span>
+  </div>
+
+  <div class="grid">
+    <div>
+      <!-- 1 MODO -->
+      <section class="card" id="c1">
+        <div class="card-h"><span class="num">1</span><h2>¿Cómo se va a procesar?</h2></div>
+        <div class="modes" role="radiogroup" aria-label="Modo de operación">
+          <button class="mode" role="radio" data-modo="sorter"><strong>Sorter</strong><span>Clasificación automática en chutes con reglas.</span><em>Admite evento LM-1</em></button>
+          <button class="mode" role="radio" data-modo="clas"><strong>Clasificación</strong><span>Clasificación manual por escaneo.</span></button>
+        </div>
+      </section>
+
+      <!-- 2 ORIGEN -->
+      <section class="card" id="c2">
+        <div class="card-h"><span class="num">2</span><h2>¿Qué se clasifica?</h2></div>
+
+        <label class="f" style="margin-top:0">Plantilla *</label>
+        <input class="inp" id="tplSearch" placeholder="Buscar plantilla…" aria-label="Buscar plantilla">
+        <div class="tpls" id="tpls" role="radiogroup" aria-label="Plantilla"></div>
+
+        <label class="f">Desde *</label>
+        <div class="presets" id="presets"></div>
+
+        <label class="f">Paquetes *</label>
+        <div class="seg" id="pkType">
+          <button data-t="guia" aria-pressed="true">Guía aérea / bag</button>
+          <button data-t="cont" aria-pressed="false">Contenedor</button>
+        </div>
+        <div class="scan">
+          <input class="inp" id="scanIn" autocomplete="off" placeholder="Escanea o pega códigos y presiona Enter">
+          <p id="scanHelp">Puedes pegar varios códigos separados por coma, espacio o salto de línea.</p>
+        </div>
+        <div class="pk" id="pk" aria-live="polite"></div>
+        <div class="pkbar" id="pkbar"></div>
+      </section>
+
+      <!-- 3 OPCIONES -->
+      <section class="card" id="c3">
+        <div class="card-h"><span class="num">3</span><h2>Opciones</h2><small>Opcionales</small></div>
+        <div class="opt">
+          <div class="t"><b>Contenerización</b><span>Agrupa los paquetes clasificados en contenedores al terminar.</span></div>
+          <button class="sw" role="switch" id="swConten" aria-label="Contenerización"><i></i></button>
+        </div>
+        <div class="opt" id="optLm1">
+          <div class="t"><b>Evento LM-1 <span class="tag o" style="display:inline">Solo Sorter</span></b>
+            <span id="lm1Desc">Al procesar, el Sorter lo carga en cada paquete clasificado.</span></div>
+          <button class="sw" role="switch" id="swLm1" aria-label="Evento LM-1"><i></i></button>
+        </div>
+        <div class="hint" id="lm1Hint" hidden>ⓘ <span>Cambiaste a Clasificación: el evento LM-1 no aplica y se desactivó. Vuelve a Sorter para recuperarlo.</span></div>
+      </section>
+    </div>
+
+    <aside>
+      <div class="prev">
+        <h2>Previsualización</h2>
+        <div class="sub" id="prevSub"></div>
+        <div class="chutes" id="chutes"></div>
+        <div class="legend">Pasa el cursor sobre una regla para ver sus chutes.</div>
+        <div class="rules" id="rules"></div>
+        <div class="check" id="check"></div>
+      </div>
+    </aside>
+  </div>
+</main>
+</div>
+
+<div class="bar">
+  <div class="sum" id="barSum"></div>
+  <button class="btn" id="btnDiscard">Descartar</button>
+  <button class="btn p" id="btnCreate">Crear orden</button>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div>
+    <h3 id="mt">Confirmar creación</h3>
+    <div style="color:var(--slate)">Revisa el resumen. Podrás procesar la orden después.</div>
+    <dl id="mdl"></dl>
+    <div class="act">
+      <button class="btn" id="mBack">Seguir editando</button>
+      <button class="btn p" id="mOk">Confirmar creación</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const TPLS=[
+ {id:'t1',name:'Shein Buenos Aires',zona:'Buenos Aires',rules:[{n:'Regla 1',c:[1,2]},{n:'Regla 2',c:[3,4,5,6]},{n:'Regla 3',c:[7]}],total:36,usados:7},
+ {id:'t2',name:'Temu Córdoba',zona:'Córdoba',rules:[{n:'Regla 1',c:[1,2,3]},{n:'Regla 2',c:[4,5]}],total:36,usados:5},
+ {id:'t3',name:'Ali Express Rosario',zona:'Rosario',rules:[{n:'Regla 1',c:[1,2,3,4,5,6,7,8]},{n:'Regla 2',c:[9,10,11,12]},{n:'Regla 3',c:[13,14]}],total:36,usados:14},
+];
+const PRESETS=[['all','Todos los tiempos'],['24','Últimas 24 h'],['7','Últimos 7 días'],['30','Últimos 30 días']];
+const S=JSON.parse(localStorage.getItem('orden-v2')||'null')||{modo:'sorter',conten:false,lm1:true,tpl:null,desde:null,tipo:'guia',pk:[],q:''};
+const $=id=>document.getElementById(id);
+const save=()=>{localStorage.setItem('orden-v2',JSON.stringify(S));$('draftTxt').textContent='Borrador guardado · hace instantes'};
+let hover=null;
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+
+function parse(raw){return raw.split(/[\s,;]+/).map(x=>x.trim().toUpperCase()).filter(Boolean)}
+function addCodes(raw){
+  const codes=parse(raw);let added=0,dup=0,bad=0;
+  codes.forEach(c=>{
+    if(!/^[A-Z0-9-]{6,}$/.test(c)){bad++;return}
+    if(S.pk.includes(c)){dup++;return}
+    S.pk.push(c);added++;
+  });
+  const parts=[];
+  if(added)parts.push(`${added} agregado${added>1?'s':''}`);
+  if(dup)parts.push(`${dup} repetido${dup>1?'s':''}`);
+  if(bad)parts.push(`${bad} inválido${bad>1?'s':''} (mín. 6 caracteres)`);
+  if(parts.length)toast(parts.join(' · '));
+  save();render();
+}
+
+function state(){
+  const t=TPLS.find(x=>x.id===S.tpl);
+  return{t,items:[
+    ['Modo de operación',!!S.modo],
+    ['Plantilla',!!t],
+    ['Fecha de inicio',!!S.desde],
+    ['Al menos 1 paquete',S.pk.length>0],
+  ]};
+}
+
+function render(){
+  const {t,items}=state();
+  document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-checked',b.dataset.modo===S.modo));
+  // plantillas
+  const q=S.q.toLowerCase();
+  $('tpls').innerHTML=TPLS.filter(x=>x.name.toLowerCase().includes(q)).map(x=>`
+    <button class="tpl" role="radio" aria-checked="${x.id===S.tpl}" data-id="${x.id}">
+      <span class="n">${x.name}<small>${x.rules.length} reglas · ${x.usados} de ${x.total} chutes asignados</small></span>
+      <span class="tag ${x.id===S.tpl?'g':''}">${x.zona}</span></button>`).join('')||'<div style="color:var(--muted);font-size:14px">No hay plantillas con ese nombre. Borra la búsqueda para ver todas.</div>';
+  $('presets').innerHTML=PRESETS.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${S.desde===k}">${l}</button>`).join('');
+  document.querySelectorAll('#pkType button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.tipo));
+  $('scanIn').placeholder=S.tipo==='guia'?'Escanea o pega guías aéreas / bags y presiona Enter':'Escanea o pega contenedores y presiona Enter';
+  // paquetes
+  $('pk').innerHTML=S.pk.map((c,i)=>`<span class="tag">${c}<button data-i="${i}" aria-label="Quitar ${c}">×</button></span>`).join('');
+  $('pkbar').innerHTML=S.pk.length?`<b>${S.pk.length}</b> ${S.tipo==='guia'?'guía(s)':'contenedor(es)'} <button class="link" id="clearPk">Quitar todos</button>`:'';
+  // opciones
+  const sorter=S.modo==='sorter';
+  $('swConten').setAttribute('aria-checked',S.conten);
+  $('swLm1').setAttribute('aria-checked',sorter&&S.lm1);
+  $('swLm1').disabled=!sorter;
+  $('optLm1').style.opacity=sorter?1:.55;
+  $('lm1Hint').hidden=sorter||!S._lm1off;
+  // cards done
+  $('c1').classList.toggle('done',true);
+  $('c2').classList.toggle('done',!!(t&&S.desde&&S.pk.length));
+  // preview
+  $('prevSub').textContent=t?`${t.name} · ${t.total} chutes`:'Elige una plantilla para ver cómo se reparten los chutes.';
+  const map={};if(t)t.rules.forEach((r,ri)=>r.c.forEach(c=>map[c]=ri));
+  $('chutes').innerHTML=Array.from({length:36},(_,i)=>{
+    const n=i+1,on=n in map,h=hover!==null&&map[n]===hover;
+    return `<span class="ch ${on?'on':''} ${h?'hl':''} ${hover!==null&&!h&&on?'dim':''}">${n}</span>`}).join('');
+  $('rules').innerHTML=t?t.rules.map((r,i)=>`<div class="rule" data-i="${i}"><span class="dot"></span><b>${r.n}</b><span>${r.c.length} chute${r.c.length>1?'s':''}</span></div>`).join('')
+    +(sorter&&S.lm1?`<div class="rule"><span class="dot" style="background:var(--orange)"></span><b>Evento LM-1</b><span>Se carga al procesar</span></div>`:''):'';
+  $('check').innerHTML=items.map(([l,ok])=>`<div class="${ok?'ok':''}"><span class="ic">${ok?'✓':''}</span>${l}</div>`).join('');
+  // barra
+  const miss=items.filter(i=>!i[1]).map(i=>i[0].toLowerCase());
+  const ready=!miss.length;
+  $('btnCreate').disabled=!ready;
+  $('barSum').innerHTML=ready?`<b>${S.pk.length}</b> paquetes · <b>${t.name}</b> · ${sorter?'Sorter':'Clasificación'}`:`Falta: ${miss.join(', ')}.`;
+}
+
+// eventos
+document.addEventListener('click',e=>{
+  const m=e.target.closest('.mode');
+  if(m){const n=m.dataset.modo;if(n!==S.modo){S.modo=n;if(n==='clas'&&S.lm1){S.lm1=false;S._lm1off=true}else if(n==='sorter'){S.lm1=!!S._lm1off||S.lm1;S._lm1off=false}}save();render();return}
+  const tp=e.target.closest('.tpl');if(tp){S.tpl=tp.dataset.id;save();render();return}
+  const ch=e.target.closest('.chip');if(ch){S.desde=ch.dataset.k;save();render();return}
+  const sg=e.target.closest('#pkType button');if(sg){S.tipo=sg.dataset.t;S.pk=[];save();render();toast('Cambiaste el tipo de paquete: lista reiniciada');return}
+  const rm=e.target.closest('.pk button');if(rm){S.pk.splice(+rm.dataset.i,1);save();render();return}
+  if(e.target.id==='clearPk'){S.pk=[];save();render();return}
+});
+$('swConten').onclick=()=>{S.conten=!S.conten;save();render()};
+$('swLm1').onclick=()=>{S.lm1=!S.lm1;save();render()};
+$('tplSearch').oninput=e=>{S.q=e.target.value;render()};
+$('scanIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addCodes(e.target.value);e.target.value=''}});
+$('scanIn').addEventListener('paste',e=>{const x=e.clipboardData.getData('text');if(/[\s,;]/.test(x.trim())){e.preventDefault();addCodes(x)}});
+$('rules').addEventListener('mouseover',e=>{const r=e.target.closest('.rule[data-i]');hover=r?+r.dataset.i:null;
+  const {t}=state();const map={};if(t)t.rules.forEach((r,ri)=>r.c.forEach(c=>map[c]=ri));
+  document.querySelectorAll('.ch').forEach((el,i)=>{const h=hover!==null&&map[i+1]===hover;el.classList.toggle('hl',h);el.classList.toggle('dim',hover!==null&&!h&&(i+1) in map)})});
+$('rules').addEventListener('mouseleave',()=>{hover=null;render()});
+$('btnDiscard').onclick=()=>{Object.assign(S,{modo:'sorter',conten:false,lm1:true,tpl:null,desde:null,tipo:'guia',pk:[],q:'',_lm1off:false});$('tplSearch').value='';save();render();toast('Borrador descartado')};
+$('btnCreate').onclick=()=>{
+  const {t}=state();const d=PRESETS.find(p=>p[0]===S.desde)[1];
+  $('mdl').innerHTML=`<dt>Modo</dt><dd>${S.modo==='sorter'?'Sorter':'Clasificación'}</dd><dt>Plantilla</dt><dd>${t.name}</dd><dt>Desde</dt><dd>${d}</dd><dt>Paquetes</dt><dd>${S.pk.length} ${S.tipo==='guia'?'guías / bags':'contenedores'}</dd><dt>Contenerización</dt><dd>${S.conten?'Activada':'Desactivada'}</dd>${S.modo==='sorter'?`<dt>Evento LM-1</dt><dd>${S.lm1?'Activado':'Desactivado'}</dd>`:''}`;
+  $('modal').classList.add('show');$('mOk').focus();
+};
+$('mBack').onclick=()=>$('modal').classList.remove('show');
+$('mOk').onclick=()=>{$('modal').classList.remove('show');toast('Orden #123456 creada');localStorage.removeItem('orden-v2')};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')$('modal').classList.remove('show');
+  if((e.metaKey||e.ctrlKey)&&e.key==='Enter'&&!$('btnCreate').disabled)$('btnCreate').click();
+});
+render();$('scanIn').focus();
+</script>
+</body>
+</html>
